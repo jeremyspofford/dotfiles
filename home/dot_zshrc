@@ -15,7 +15,8 @@ done
 autoload -Uz compinit
 _dotfiles_cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/zsh"
 mkdir -p "$_dotfiles_cache"
-compinit -d "$_dotfiles_cache/zcompdump-$ZSH_VERSION"
+# -i: skip directories other users can write to, instead of stopping to ask.
+compinit -i -d "$_dotfiles_cache/zcompdump-$ZSH_VERSION"
 # AWS's completer is Bash-compatible; initialize the bridge only when installed.
 if command -v aws_completer >/dev/null 2>&1; then
   autoload -Uz bashcompinit

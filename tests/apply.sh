@@ -12,7 +12,10 @@ home=$work/home
 mkdir -p "$home" "$work/bin"
 # Only chezmoi and the system directories are on PATH, so no version manager is.
 cp "$chezmoi" "$work/bin/"
-path=$work/bin:/mingw64/bin:/usr/bin:/bin:/usr/sbin:/sbin
+path=$work/bin:/usr/bin:/bin:/usr/sbin:/sbin
+case $(uname -s) in
+MINGW* | MSYS* | CYGWIN*) path=$path:$(dirname "$(command -v git)") ;;
+esac
 
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 ok() { printf 'ok: %s\n' "$*"; }
