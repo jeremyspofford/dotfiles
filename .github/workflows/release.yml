@@ -22,16 +22,34 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          ref: main
           persist-credentials: false
-      # Must stay ahead of release-please: it stops a 1.0.0 proposal being opened at all.
-      - name: Version cap
-        run: python3 scripts/check-version-cap.py
-      - id: release
+      # Tags a merged release PR. Separate from proposing the next one, so that the
+      # dry run below sees the same state as the proposal.
+      - name: Publish merged release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
-      - name: Run CI on the release PR
-        if: steps.release.outputs.prs_created == 'true'
+        with:
+          skip-github-pull-request: true
+      # Must stay ahead of the proposal: it stops a 1.0.0 proposal being opened at all.
+      - name: Version cap
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
-        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+        run: |
+          set -o pipefail
+          npx --yes release-please@17.6.0 release-pr --dry-run --token "$GH_TOKEN" \
+            --repo-url "$GITHUB_REPOSITORY" --target-branch main | tee "$RUNNER_TEMP/dry-run.txt"
+          python3 scripts/check-version-cap.py --dry-run < "$RUNNER_TEMP/dry-run.txt"
+      - name: Propose next release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          skip-github-release: true
+      # Every run, not only when the PR changed, so a failed start is retried by a re-run.
+      - name: Run CI on the release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: release-please--branches--main
+        run: |
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --json number --jq length)
+          if [ "$open" -gt 0 ]; then
+            gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          fi

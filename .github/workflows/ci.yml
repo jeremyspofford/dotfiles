@@ -27,7 +27,7 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: printf '%s\n' "$PR_TITLE" "$PR_BODY" | python3 scripts/check-version-cap.py --stdin
+        run: printf '%s\n' "$PR_TITLE" "$PR_BODY" | python3 scripts/check-version-cap.py --pr-text
       - name: Unit tests
         run: python3 -m unittest discover -s tests -v
       - name: Conventional PR title

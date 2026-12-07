@@ -2,19 +2,25 @@
 """Fail if anything could take the version to 1.0.0 or higher.
 
 Only the owner can declare 1.0.0 (docs/spec/releases.md, R-3). Run from the
-repository root. Commit messages are read from Git history since the last tag;
-pass extra text to scan, such as a pull request body, on stdin with --stdin.
+repository root. The release-please configuration is always checked. In addition:
+
+  --pr-text   read a pull request title and body on stdin, for early warning
+  --dry-run   read the output of `release-please release-pr --dry-run` on stdin
+
+The dry run is the check that matters. It is release-please's own answer, so it
+covers every way of asking for a version. Anything unrecognised fails.
 """
 
 import json
 import pathlib
 import re
-import subprocess
 import sys
 
 VERSION_KEYS = ("release-as", "initial-version")
-# Deliberately broad: any Release-As mention of 1.x or higher, in any position.
-RELEASE_AS = re.compile(r"release[-_ ]as\s*:?\s*v?([0-9]+)\b", re.IGNORECASE)
+RELEASE_AS = re.compile(r"release-as\b.*?\b([1-9]\d*)\.\d+\.\d+", re.IGNORECASE)
+WOULD_OPEN = re.compile(r"^Would open (\d+) pull requests?$", re.MULTILINE)
+TITLE = re.compile(r"^title: (.*)$", re.MULTILINE)
+SAFE_TITLE = re.compile(r"chore\(main\): release 0\.\d+\.\d+")
 
 
 def major(version):
@@ -54,38 +60,42 @@ def check_config(root):
     return errors
 
 
-def check_text(text, source):
+def check_pr_text(text):
     return [
-        f"{source}: {match.group(0)!r} asks for 1.0.0 or higher"
+        f"pull request: {match.group(0)!r} asks for 1.0.0 or higher"
         for match in RELEASE_AS.finditer(text)
-        if int(match.group(1)) >= 1
     ]
 
 
-def history(root):
-    def git(*args):
-        return subprocess.run(
-            ["git", "-C", str(root), *args], capture_output=True, text=True
-        )
-
-    tag = git("describe", "--tags", "--abbrev=0")
-    span = [f"{tag.stdout.strip()}..HEAD"] if tag.returncode == 0 else ["HEAD"]
-    log = git("log", "--format=%B", *span)
-    log.check_returncode()
-    return log.stdout
+def check_dry_run(text):
+    counts = WOULD_OPEN.findall(text)
+    if len(counts) != 1:
+        return ["dry run: output not recognised"]
+    count = int(counts[0])
+    if count == 0:
+        return []
+    # The first title line is release-please's; later ones could be changelog text.
+    title = TITLE.search(text)
+    if count != 1 or not title or not SAFE_TITLE.fullmatch(title.group(1)):
+        return [f"dry run: would propose {title.group(1) if title else count!r}"]
+    return []
 
 
 def main():
-    root = pathlib.Path.cwd()
-    errors = check_config(root) + check_text(history(root), "commit message")
-    if "--stdin" in sys.argv[1:]:
-        errors += check_text(sys.stdin.read(), "pull request")
+    checks = {"--pr-text": check_pr_text, "--dry-run": check_dry_run}
+    args = sys.argv[1:]
+    if len(args) > 1 or any(arg not in checks for arg in args):
+        print(f"usage: {sys.argv[0]} [--pr-text | --dry-run]", file=sys.stderr)
+        return 2
+    errors = check_config(pathlib.Path.cwd())
+    for arg in args:
+        errors += checks[arg](sys.stdin.read())
     for error in errors:
         print(f"version cap: {error}", file=sys.stderr)
     if errors:
         print("Only the owner can declare 1.0.0. See docs/spec/releases.md.", file=sys.stderr)
         return 1
-    print("version cap: ok, nothing can propose 1.0.0")
+    print("version cap: ok")
     return 0
 
 
