@@ -17,7 +17,7 @@ import re
 import sys
 
 VERSION_KEYS = ("release-as", "initial-version")
-RELEASE_AS = re.compile(r"release-as\b.*?\b([1-9]\d*)\.\d+\.\d+", re.IGNORECASE)
+RELEASE_AS = re.compile(r"release-as\b.*?(?<![\d.])([1-9]\d*)\.\d+\.\d+", re.IGNORECASE)
 WOULD_OPEN = re.compile(r"^Would open (\d+) pull requests?$", re.MULTILINE)
 TITLE = re.compile(r"^title: (.*)$", re.MULTILINE)
 SAFE_TITLE = re.compile(r"chore\(main\): release 0\.\d+\.\d+")
