@@ -10,7 +10,8 @@
 Two independent controls apply:
 
 1. release-please is configured so that a breaking change below 1.0.0 bumps the minor version.
-2. A guard runs in CI and before release-please on `main`. It fails if control 1 is turned off,
-   or on any configured version or `Release-As` commit footer of 1.0.0 or higher.
+2. A guard runs in CI, where it checks the configuration and the PR text. It runs again on
+   `main` before release-please may propose anything, where it dry-runs release-please and
+   fails unless the version it would propose is below 1.0.0.
 
 When the owner declares production-ready, a PR that removes the guard carries that declaration.
