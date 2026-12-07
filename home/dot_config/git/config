@@ -1,0 +1,23 @@
+# Shared Git defaults. ~/.gitconfig belongs to this machine and overrides these.
+[init]
+	defaultBranch = main
+[color]
+	ui = auto
+[pull]
+	ff = only
+[push]
+	default = simple
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[merge]
+	conflictStyle = zdiff3
+[diff]
+	colorMoved = default
+[alias]
+	unstage = reset HEAD --
+	last = log -1 HEAD
+	lg = log --oneline --graph --decorate -20
+	branches = branch -a
+	remotes = remote -v
+	stashes = stash list
