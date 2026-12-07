@@ -19,7 +19,7 @@ VividCloud, AlertVenture.
 
 | File | Why |
 |---|---|
-| `.ssh/*` | Never edited (L0-9); contains private keys |
+| `.ssh/*` | Not managed by choice; contains private keys |
 | `.secrets` | Holds no values today; secrets backend is open (Q1) |
 | `*.local` | Machine-only by design |
 | `.config/git/local.gitconfig`, `.config/dotfiles/domain` | Machine-only values |

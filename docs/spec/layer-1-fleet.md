@@ -5,7 +5,8 @@ Fleet code does not belong in this repository.
 - **L1-1** Fleet core is tiny: git sync, dotfiles apply, machine registry.
 - **L1-2** Tool backends are pluggable per machine or profile. The default is `none`: Fleet
   adopts and reports what is installed, and installs and pins nothing unless a backend is
-  chosen. Mise, asdf, Homebrew and winget are options. None is the default or a hard dependency.
+  chosen. Mise, asdf, Homebrew and winget are options. No backend is the default or a hard
+  dependency.
 - **L1-3** `fleet tools adopt` records the in-use installed version and never overwrites a
   recorded one.
 - **L1-4** Machines are listed by actual hostname.

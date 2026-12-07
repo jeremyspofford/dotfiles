@@ -1,5 +1,7 @@
 # Gaps
 
+The first inventory covered the Dell only. Everything here is pending work.
+
 | Where | Gap |
 |---|---|
 | Mac (`Jeremys-MacBook-Pro.local`) | Reachable over SSH; names listed, contents not inventoried. Has files the Dell lacks: `.config/nvim`, `.tmux.conf`, `.config/git/identities`, `.gitconfig-{arialabs,teradyne,vividcloud}`, `.gitignore_global` |
