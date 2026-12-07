@@ -8,5 +8,10 @@
 umask = 0o077
 
 [data]
+{{- /* Blank answers are not saved, so a later interactive init asks again. */}}
+{{- if $gitName }}
 gitName = {{ $gitName | quote }}
+{{- end }}
+{{- if $gitEmail }}
 gitEmail = {{ $gitEmail | quote }}
+{{- end }}

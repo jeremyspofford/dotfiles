@@ -34,6 +34,7 @@ ok "no version manager on PATH"
 clean "$home" chezmoi init --source "$repo" --apply </dev/null
 clean "$home" test -f "$home/.config/chezmoi/chezmoi.toml" || fail "config escaped the test home"
 ok "applies non-interactively"
+! grep -q "git\(Name\|Email\)" "$home/.config/chezmoi/chezmoi.toml" || fail "blank answers were saved"
 clean "$home" chezmoi --source "$repo" verify || fail "verify found differences"
 changes=$(clean "$home" chezmoi --source "$repo" apply --verbose </dev/null)
 [[ -z $changes ]] || fail "second apply changed: $changes"

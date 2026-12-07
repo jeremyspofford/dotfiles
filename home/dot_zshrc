@@ -48,7 +48,9 @@ PROMPT='%F{cyan}%n@%m%f %F{blue}%~%f %# '
 if command -v starship >/dev/null 2>&1; then eval "$(starship init zsh)"; fi
 
 # Command-only shells (including agent commands) have no terminal for ZLE.
-if [[ -t 0 ]] && command -v fzf >/dev/null 2>&1; then source <(fzf --zsh); fi
+# fzf before 0.48 has no --zsh; skip it quietly.
+if [[ -t 0 ]] && _dotfiles_fzf=$(fzf --zsh 2>/dev/null); then eval "$_dotfiles_fzf"; fi
+unset _dotfiles_fzf
 ZSH_AUTOSUGGEST_USE_ASYNC=1
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 for _dotfiles_prefix in /opt/homebrew/share /usr/local/share /usr/share; do

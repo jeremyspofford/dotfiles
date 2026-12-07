@@ -1,7 +1,9 @@
 # Created once by dotfiles, then yours: dotfiles never changes this file again.
 # Shared defaults are in ~/.config/git/config. Settings here override them.
-{{- if and .gitName .gitEmail }}
+{{- $gitName := get . "gitName" }}
+{{- $gitEmail := get . "gitEmail" }}
+{{- if and $gitName $gitEmail }}
 [user]
-	name = {{ .gitName | quote }}
-	email = {{ .gitEmail | quote }}
+	name = {{ $gitName | quote }}
+	email = {{ $gitEmail | quote }}
 {{- end }}

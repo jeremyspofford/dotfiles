@@ -11,7 +11,8 @@
 [fetch]
 	prune = true
 [merge]
-	conflictStyle = zdiff3
+	# zdiff3 is nicer but makes Git before 2.35 fail. Set it in ~/.gitconfig where Git is newer.
+	conflictStyle = diff3
 [diff]
 	colorMoved = default
 [alias]
