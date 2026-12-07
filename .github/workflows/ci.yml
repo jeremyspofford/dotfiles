@@ -40,3 +40,43 @@ jobs:
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12
       - name: Scan for secrets
         run: docker run --rm -v "$PWD:/repo:ro" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo zricethezav/gitleaks:v8.30.1 git /repo --redact --no-banner
+      - name: Lint shell files
+        run: |
+          shellcheck tests/apply.sh
+          shellcheck -s bash -e SC1090,SC1091 home/dot_bashrc home/dot_bash_profile home/dot_commonrc \
+            home/dot_aliases home/dot_config/dotfiles/*.zsh home/dot_config/dotfiles/aliases/*.zsh
+
+  apply:
+    name: apply (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install Zsh
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -qqy zsh
+      - name: Install chezmoi
+        run: |
+          curl -fsSL https://get.chezmoi.io -o "$RUNNER_TEMP/install-chezmoi.sh"
+          sh "$RUNNER_TEMP/install-chezmoi.sh" -b "$RUNNER_TEMP/bin" -t v2.74.1
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Apply to a clean home
+        run: bash tests/apply.sh
+      - name: Apply from PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          chezmoi init --source "$PWD" --apply --force
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          chezmoi --source "$PWD" verify
+          exit $LASTEXITCODE

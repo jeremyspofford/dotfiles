@@ -1,0 +1,17 @@
+{{- /* Both answers may be blank. Non-interactive runs keep saved answers, or use blank. */ -}}
+{{- $gitName := get . "gitName" | default "" -}}
+{{- $gitEmail := get . "gitEmail" | default "" -}}
+{{- if stdinIsATTY -}}
+{{-   $gitName = promptStringOnce . "gitName" "Git name for this machine (blank to skip)" "" -}}
+{{-   $gitEmail = promptStringOnce . "gitEmail" "Git email for this machine (blank to skip)" "" -}}
+{{- end -}}
+umask = 0o077
+
+[data]
+{{- /* Blank answers are not saved, so a later interactive init asks again. */}}
+{{- if $gitName }}
+gitName = {{ $gitName | quote }}
+{{- end }}
+{{- if $gitEmail }}
+gitEmail = {{ $gitEmail | quote }}
+{{- end }}

@@ -1,0 +1,10 @@
+{{ if eq .chezmoi.os "windows" -}}
+.aliases
+.bash_profile
+.bashrc
+.commonrc
+.config/dotfiles
+.zprofile
+.zshenv
+.zshrc
+{{ end -}}
