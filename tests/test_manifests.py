@@ -41,6 +41,22 @@ class ManifestsTest(unittest.TestCase):
             entries.append(line)
         self.assertGreaterEqual(len(entries), 1)
 
+    def test_apt_txt_syntax(self):
+        apt_file = MANIFESTS_DIR / "apt.txt"
+        self.assertTrue(apt_file.is_file(), "manifests/apt.txt missing")
+        entries = []
+        for raw in apt_file.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            self.assertRegex(
+                line,
+                r"^[a-z0-9][a-z0-9+.-]+$",
+                f"unexpected apt package line: {line}",
+            )
+            entries.append(line)
+        self.assertGreaterEqual(len(entries), 1)
+
     def test_manifests_public_hygiene(self):
         for path in sorted(MANIFESTS_DIR.rglob("*")):
             if not path.is_file():

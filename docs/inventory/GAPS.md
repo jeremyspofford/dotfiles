@@ -1,11 +1,11 @@
 # Gaps
 
-The first inventory covered the Dell only. Everything here is pending work.
+Updated 2026-12-17.
 
-| Where | Gap |
+| Where | Status / Gap |
 |---|---|
-| Mac (`Jeremys-MacBook-Pro.local`) | Reachable over SSH; names listed, contents not inventoried. Has files the Dell lacks: `.config/nvim`, `.tmux.conf`, `.config/git/identities`, `.gitconfig-{arialabs,teradyne,vividcloud}`, `.gitignore_global` |
-| mini-PC (`mini-pc`) | Reachable over SSH; names listed, contents not inventoried. Has COSMIC desktop config the Dell lacks |
-| Dell, native Windows | chezmoi is not installed there and SSH refuses connections. No PowerShell profile exists. Windows Terminal settings exist but mix preferences with generated profile IDs, so they are not managed yet |
-| Dell, other WSL instances | VividCloud and AlertVenture not inventoried |
-| Dell, Neovim and others | Contents lost with the old repository; see [DELL-XPS-8950.md](DELL-XPS-8950.md) |
+| Mac (`Jeremys-MacBook-Pro.local`) | **Inventoried and verified live (2026-12-17):** `dotfiles`, `agent-configs`, and `agent-configs-private` stowed via GNU Stow (`--no-folding`); `manifests/Brewfile` and `manifests/mise.toml` recorded. Old `.config/nvim`, `.tmux.conf`, `.config/git/identities` remain historical items not yet migrated. |
+| mini-PC (`mini-pc`) | **Shell, Git, Starship, and AI agent configs inventoried and verified live (2026-12-17):** GNU Stow (`--no-folding`) applied for `dotfiles` + `agent-configs`; `manifests/apt.txt` recorded in [MINI-PC.md](MINI-PC.md). COSMIC desktop config remains uninventoried. |
+| Dell, native Windows (`winget`) | Pending (#16): SSH refused earlier and `dell-wsl` was unreachable on 2026-12-17; `packages/powershell/` and `manifests/winget.json` await live verification on Dell. |
+| Dell, WSL instances | Original `DELL-XPS-8950.md` verified `0.0.1` on main WSL Ubuntu 26.04; VividCloud and AlertVenture WSL instances and migration to plain `packages/` await #16. |
+| Dell, Neovim and others | Contents lost with the old repository; see [DELL-XPS-8950.md](DELL-XPS-8950.md). |

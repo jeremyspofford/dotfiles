@@ -9,9 +9,10 @@ on a new machine or let Fleet's optional pluggable backends (`L1-2`) consume the
 | File | Native tool | Source host | Standalone usage |
 |---|---|---|---|
 | `manifests/Brewfile` | Homebrew (`macOS` / Linuxbrew) | `Jeremys-MacBook-Pro.local` (2026-12-17) | `brew bundle --file manifests/Brewfile` |
+| `manifests/apt.txt` | APT (`Debian` / `Ubuntu` / `Pop!_OS` / `WSL`) | `mini-pc` (2026-12-17) | `grep -vE '^\s*(#\|$)' manifests/apt.txt \| xargs -r sudo apt-get install -y` |
 | `manifests/mise.toml` | `mise` (optional runtime/CLI versions) | `Jeremys-MacBook-Pro.local` (2026-12-17) | `mkdir -p ~/.config/mise && cp manifests/mise.toml ~/.config/mise/config.toml && mise install` |
 
 ## Pending host inventories (`L0-7`)
 
-`manifests/apt.txt` (Ubuntu / Pop!_OS / WSL) and `manifests/winget.json` (native Windows)
-are intentionally omitted until those hosts are inventoried.
+`manifests/winget.json` (native Windows) is intentionally omitted until Dell Windows is
+inventoried.

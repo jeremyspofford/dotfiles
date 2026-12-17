@@ -11,7 +11,30 @@ concurrency:
   group: release
 
 jobs:
+  # Run the dry run in a read-only job before any write-scoped job executes.
+  version-cap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Version cap (config)
+        run: python3 scripts/check-version-cap.py
+      - name: Version cap (dry run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          npx --yes release-please@17.6.0 release-pr --dry-run --token "$GH_TOKEN" \
+            --repo-url "$GITHUB_REPOSITORY" --target-branch main | tee "$RUNNER_TEMP/dry-run.txt"
+          python3 scripts/check-version-cap.py --dry-run < "$RUNNER_TEMP/dry-run.txt"
+
   release-please:
+    needs: version-cap
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -24,21 +47,13 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      # Tags a merged release PR. Separate from proposing the next one, so that the
-      # dry run below sees the same state as the proposal.
+      # Check the merged release PR manifest/config before tagging.
+      - name: Verify version cap before tagging
+        run: python3 scripts/check-version-cap.py
       - name: Publish merged release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           skip-github-pull-request: true
-      # Must stay ahead of the proposal: it stops a 1.0.0 proposal being opened at all.
-      - name: Version cap
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -o pipefail
-          npx --yes release-please@17.6.0 release-pr --dry-run --token "$GH_TOKEN" \
-            --repo-url "$GITHUB_REPOSITORY" --target-branch main | tee "$RUNNER_TEMP/dry-run.txt"
-          python3 scripts/check-version-cap.py --dry-run < "$RUNNER_TEMP/dry-run.txt"
       - name: Propose next release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
