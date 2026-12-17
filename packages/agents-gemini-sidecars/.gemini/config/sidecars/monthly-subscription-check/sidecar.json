@@ -1,0 +1,19 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=America/New_York 23 8 1 * *",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "Using the gmail skill (gmail readonly search and gmail readonly read only), inspect the last 35 days of Gmail for recurring subscriptions, receipts, billing notices, and renewal reminders. Report only what changed: new charges, price increases, renewals due in the next 30 days, and any charges from cancelled services. Strictly read-only: never modify email and never cancel any subscription. Write nothing to the Obsidian vault. Keep the summary concise."
+  ],
+  "restart_policy": "always",
+  "display_name": "Monthly Subscription Check",
+  "description": "Monthly on the 1st at 8:23 AM (America/New_York), scans the last 35 days of Gmail read-only for subscription changes and upcoming renewals.",
+  "agent_permissions": {
+    "access_grants": [
+      "command(gmail readonly search)",
+      "command(gmail readonly read)"
+    ]
+  }
+}
