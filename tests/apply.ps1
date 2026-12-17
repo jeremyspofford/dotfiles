@@ -1,5 +1,5 @@
 # Apply the Windows dotfiles packages to throwaway homes using robocopy and
-# chezmoi import, and verify PowerShell profile parsing and sourcing.
+# chezmoi import, and verify PowerShell profile parsing, sourcing, and idempotency.
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
@@ -44,16 +44,18 @@ function Verify-Home([string]$HomeDir, [string]$Label) {
 
     $oldHome = $env:HOME
     $oldProfile = $env:USERPROFILE
+    $oldXdgConfig = $env:XDG_CONFIG_HOME
     try {
         $env:HOME = $HomeDir
         $env:USERPROFILE = $HomeDir
+        $env:XDG_CONFIG_HOME = Join-Path $HomeDir '.config'
         Push-Location $HomeDir
         try {
-            $pullFf = (& git config pull.ff).Trim()
+            $pullFf = (& git config pull.ff | Out-String).Trim()
             if ($pullFf -ne 'only') {
                 Fail "$Label`: shared Git defaults not in effect (pull.ff=$pullFf)"
             }
-            $userName = (& git config --global user.name).Trim()
+            $userName = (& git config --global user.name | Out-String).Trim()
             if ($userName -ne 'Keep Me') {
                 Fail "$Label`: existing .gitconfig was overwritten (user.name=$userName)"
             }
@@ -63,6 +65,7 @@ function Verify-Home([string]$HomeDir, [string]$Label) {
     } finally {
         $env:HOME = $oldHome
         $env:USERPROFILE = $oldProfile
+        $env:XDG_CONFIG_HOME = $oldXdgConfig
     }
 
     $sshCfg = Get-Content -Raw (Join-Path $HomeDir '.ssh\config')
@@ -79,11 +82,21 @@ function Verify-Home([string]$HomeDir, [string]$Label) {
 try {
     # Guard against manager lock-in files inside packages/.
     $badFiles = Get-ChildItem -Path (Join-Path $repo 'packages') -Recurse -Force |
-        Where-Object { $_.Name -like '.chezmoi*' -or $_.Name -like '*.tmpl' -or $_.Name -like 'dot_*' }
+        Where-Object {
+            $_.Name -like '.chezmoi*' -or $_.Name -like '*.tmpl' -or
+            $_.Name -like 'dot_*' -or $_.Name -like '.stow*'
+        }
     if ($badFiles) {
         Fail ("manager-specific files found in packages/: " + (($badFiles | ForEach-Object FullName) -join ', '))
     }
     Ok "no manager-specific files in packages/"
+
+    foreach ($manager in @('mise', 'asdf')) {
+        if (Get-Command $manager -ErrorAction SilentlyContinue) {
+            Fail "$manager is on PATH; the test proves nothing"
+        }
+    }
+    Ok "no version manager on PATH"
 
     # Validate syntax of all PowerShell profiles.
     $psFiles = Get-ChildItem -Path (Join-Path $repo 'packages\powershell') -Recurse -Filter '*.ps1'
@@ -109,18 +122,34 @@ try {
             Fail "robocopy failed for $pkg with exit code $LASTEXITCODE"
         }
     }
+    # Second apply must copy zero files (bit 1 = files copied, >= 4 = mismatches/errors).
+    foreach ($pkg in $pkgs) {
+        $src = Join-Path $repo "packages\$pkg"
+        & robocopy $src $homeCopy /E /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
+        if (($LASTEXITCODE -ge 4) -or (($LASTEXITCODE -band 1) -ne 0)) {
+            Fail "robocopy second apply changed files for $pkg (exit code $LASTEXITCODE)"
+        }
+    }
+    Ok "robocopy: applies cleanly and is idempotent"
     Verify-Home $homeCopy 'robocopy'
 
-    # Source the profile in a clean child pwsh process with a local override file.
+    # Source both the PowerShell 7+ profile and the Windows PowerShell 5.1 thin loader.
     $profilePath = Join-Path $homeCopy 'Documents\PowerShell\Microsoft.PowerShell_profile.ps1'
+    $legacyPath = Join-Path $homeCopy 'Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1'
     $localPath = Join-Path $homeCopy 'Documents\PowerShell\Microsoft.PowerShell_profile.local.ps1'
     Set-Content -Path $localPath -Value "`$env:LOCAL_PROFILE_LOADED = 'yes'"
-    $cmd = '. "' + $profilePath + '"; Write-Output ($env:DOTFILES_PLATFORM + "|" + $env:LOCAL_PROFILE_LOADED)'
-    $probe = & pwsh -NoProfile -Command $cmd
-    if ($LASTEXITCODE -ne 0 -or ($probe -join '') -ne 'windows|yes') {
-        Fail "PowerShell profile source failed: output='$probe', exit=$LASTEXITCODE"
+
+    foreach ($entry in @(
+        @{ Name = 'PowerShell 7+'; Path = $profilePath },
+        @{ Name = 'WindowsPowerShell 5.1 loader'; Path = $legacyPath }
+    )) {
+        $cmd = 'Set-StrictMode -Version Latest; . "' + $entry.Path + '"; Write-Output ($env:DOTFILES_PLATFORM + "|" + $env:LOCAL_PROFILE_LOADED)'
+        $probe = & pwsh -NoProfile -Command $cmd
+        if ($LASTEXITCODE -ne 0 -or ($probe -join '') -ne 'windows|yes') {
+            Fail "$($entry.Name) source failed: output='$probe', exit=$LASTEXITCODE"
+        }
     }
-    Ok "PowerShell profile sources cleanly and loads local override"
+    Ok "PowerShell profiles source cleanly under StrictMode and load local override"
 
     # --- Mode 2: chezmoi import ---
     if (Get-Command chezmoi -ErrorAction SilentlyContinue) {
@@ -154,6 +183,11 @@ try {
 
             & chezmoi verify
             if ($LASTEXITCODE -ne 0) { Fail "chezmoi verify failed ($LASTEXITCODE)" }
+
+            $changes = (& chezmoi apply --verbose | Out-String).Trim()
+            if ($LASTEXITCODE -ne 0 -or $changes) {
+                Fail "chezmoi second apply changed: $changes"
+            }
         } finally {
             $env:HOME = $oldHome
             $env:USERPROFILE = $oldProfile
@@ -162,9 +196,11 @@ try {
             $env:XDG_CACHE_HOME = $oldXdgCache
         }
         Verify-Home $homeChezmoi 'chezmoi'
-        Ok "chezmoi import, apply, and verify clean on Windows"
+        Ok "chezmoi import, apply, verify, and second apply clean on Windows"
+    } elseif ($env:REQUIRE_CHEZMOI -eq '1') {
+        Fail "chezmoi is required (REQUIRE_CHEZMOI=1) but not found on PATH"
     } else {
-        Fail "chezmoi not found on PATH"
+        Ok "chezmoi: skipped (not installed; set REQUIRE_CHEZMOI=1 to enforce)"
     }
 } finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue

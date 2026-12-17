@@ -94,4 +94,6 @@ jobs:
       - name: Apply to clean homes (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
+        env:
+          REQUIRE_CHEZMOI: "1"
         run: pwsh -NoProfile -File tests/apply.ps1

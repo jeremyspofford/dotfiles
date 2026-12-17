@@ -16,7 +16,7 @@ fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 ok() { printf 'ok: %s\n' "$*"; }
 
 # Guard against manager lock-in creeping back into packages/.
-bad_files=$(find "$repo/packages" \( -name '.chezmoi*' -o -name '*.tmpl' -o -name 'dot_*' \) -print)
+bad_files=$(find "$repo/packages" \( -name '.chezmoi*' -o -name '*.tmpl' -o -name 'dot_*' -o -name '.stow*' \) -print)
 [[ -z $bad_files ]] || fail "manager-specific files found in packages/: $bad_files"
 ok "no manager-specific files in packages/"
 
@@ -116,6 +116,7 @@ if [[ $has_stow == 1 ]]; then
 	[[ -L $home_stow/.zshrc ]] || fail "stow: ~/.zshrc is not a symlink"
 	[[ -L $home_stow/.config/git/config ]] || fail "stow: ~/.config/git/config is not a symlink"
 	[[ ! -L $home_stow/.config ]] || fail "stow: ~/.config was folded into a symlink"
+	[[ ! -L $home_stow/.config/git ]] || fail "stow: ~/.config/git was folded into a symlink"
 	clean "$home_stow" stow --no-folding --restow -d "$repo/packages" -t "$home_stow" "${pkgs[@]}"
 	ok "stow: applies with --no-folding and restows cleanly"
 	verify_home "$home_stow" "stow"
