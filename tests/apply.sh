@@ -101,7 +101,7 @@ for pkg in "${pkgs[@]}"; do
 done
 second_rsync=""
 for pkg in "${pkgs[@]}"; do
-	out=$(clean "$home_rsync" rsync -aiO --itemize-changes "$repo/packages/$pkg/" "$home_rsync/")
+	out=$(clean "$home_rsync" rsync -aiO "$repo/packages/$pkg/" "$home_rsync/")
 	second_rsync+=$out
 done
 [[ -z $second_rsync ]] || fail "rsync: second apply changed: $second_rsync"

@@ -115,7 +115,8 @@ try {
     $profilePath = Join-Path $homeCopy 'Documents\PowerShell\Microsoft.PowerShell_profile.ps1'
     $localPath = Join-Path $homeCopy 'Documents\PowerShell\Microsoft.PowerShell_profile.local.ps1'
     Set-Content -Path $localPath -Value "`$env:LOCAL_PROFILE_LOADED = 'yes'"
-    $probe = & pwsh -NoProfile -Command ". '$profilePath'; Write-Output (`"$env:DOTFILES_PLATFORM|$env:LOCAL_PROFILE_LOADED`")"
+    $cmd = '. "' + $profilePath + '"; Write-Output ($env:DOTFILES_PLATFORM + "|" + $env:LOCAL_PROFILE_LOADED)'
+    $probe = & pwsh -NoProfile -Command $cmd
     if ($LASTEXITCODE -ne 0 -or ($probe -join '') -ne 'windows|yes') {
         Fail "PowerShell profile source failed: output='$probe', exit=$LASTEXITCODE"
     }
