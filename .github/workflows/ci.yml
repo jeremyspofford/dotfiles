@@ -65,11 +65,22 @@ jobs:
       - name: Install Zsh
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -qqy zsh
-      - name: Install chezmoi
+      - name: Install chezmoi (POSIX)
+        if: runner.os != 'Windows'
         run: |
           curl -fsSL https://get.chezmoi.io -o "$RUNNER_TEMP/install-chezmoi.sh"
           sh "$RUNNER_TEMP/install-chezmoi.sh" -b "$RUNNER_TEMP/bin" -t v2.74.1
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Install chezmoi (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bin = Join-Path $env:RUNNER_TEMP "bin"
+          $zip = Join-Path $env:RUNNER_TEMP "chezmoi.zip"
+          New-Item -ItemType Directory -Force $bin | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/twpayne/chezmoi/releases/download/v2.74.1/chezmoi_2.74.1_windows_amd64.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $bin -Force
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
       - name: Apply to a clean home
         run: bash tests/apply.sh
       - name: Apply from PowerShell
