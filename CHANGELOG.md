@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3](https://github.com/jeremyspofford/dotfiles/compare/v0.0.2...v0.0.3) (2026-12-17)
+
+
+### Features
+
+* add nvim, tmux, herdr packages and multi-repo update snippet ([#19](https://github.com/jeremyspofford/dotfiles/issues/19)) ([fe7f48a](https://github.com/jeremyspofford/dotfiles/commit/fe7f48a4d6c1a4f11e128d07d32e77cb393fd0df))
+* add opt-in mise package and retire duplicate manifest ([#21](https://github.com/jeremyspofford/dotfiles/issues/21)) ([d5cbc8b](https://github.com/jeremyspofford/dotfiles/commit/d5cbc8bb456df4da9b7447ecc64a355924f78e6c))
+
 ## [0.0.2](https://github.com/jeremyspofford/dotfiles/compare/v0.0.1...v0.0.2) (2026-12-17)
 
 
