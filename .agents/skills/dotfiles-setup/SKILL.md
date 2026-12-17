@@ -13,10 +13,14 @@ Ask the user:
 
 1. **Operating system and target packages**:
    - Detect OS (`macOS`, `Linux`, `WSL`, or `Windows`).
-   - Recommend the platform package set:
+   - Recommend the base platform package set:
      - macOS / Linux / WSL: `shell`, `git`, `starship`
      - Native Windows: `powershell`, `git`, `starship`
-   - Confirm which packages they want.
+   - Also offer optional tool packages (`nvim`, `tmux`, `herdr`) and ask per tool whether the user wants:
+     - This repository's package (`packages/nvim`, `packages/tmux`, `packages/herdr`)
+     - To keep their existing local config
+     - To skip it and use another setup (such as `kickstart.nvim`, `LazyVim`, or their own repo)
+   - Confirm the final list of packages they want.
 2. **Dotfiles manager**:
    - `GNU Stow` (`stow --no-folding`, macOS/Linux/WSL)
    - `Plain copy` (`rsync -aO` on POSIX, `robocopy` on Windows; zero extra tools)

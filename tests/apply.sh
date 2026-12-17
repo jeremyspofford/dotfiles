@@ -58,14 +58,16 @@ for manager in mise asdf; do
 done
 ok "no version manager on PATH"
 
-pkgs=(shell git starship)
+pkgs=(shell git starship nvim tmux herdr)
 
 seed_existing() {
 	local h=$1
-	mkdir -p "$h/.ssh" "$h/.config"
+	mkdir -p "$h/.ssh" "$h/.config/herdr" "$h/.config/nvim"
 	printf '[user]\n\tname = Keep Me\n' >"$h/.gitconfig"
 	printf 'Host keep\n' >"$h/.ssh/config"
 	printf 'keep-unmanaged\n' >"$h/.config/unmanaged.txt"
+	printf '{"local":true}\n' >"$h/.config/herdr/session.json"
+	printf 'keep-nvim-local\n' >"$h/.config/nvim/local-note.txt"
 }
 
 verify_home() {
@@ -80,6 +82,16 @@ verify_home() {
 		fail "$label: existing .ssh/config was changed"
 	[[ $(cat "$h/.config/unmanaged.txt") == "keep-unmanaged" ]] ||
 		fail "$label: unmanaged file in ~/.config was lost"
+	[[ -f $h/.config/nvim/init.lua ]] ||
+		fail "$label: missing ~/.config/nvim/init.lua"
+	[[ -f $h/.tmux.conf ]] ||
+		fail "$label: missing ~/.tmux.conf"
+	[[ -f $h/.config/herdr/config.toml ]] ||
+		fail "$label: missing ~/.config/herdr/config.toml"
+	[[ $(cat "$h/.config/herdr/session.json") == '{"local":true}' ]] ||
+		fail "$label: unmanaged ~/.config/herdr/session.json was changed"
+	[[ $(cat "$h/.config/nvim/local-note.txt") == "keep-nvim-local" ]] ||
+		fail "$label: unmanaged ~/.config/nvim/local-note.txt was changed"
 	[[ ! -e $h/Documents/PowerShell/Microsoft.PowerShell_profile.ps1 ]] ||
 		fail "$label: Windows PowerShell profile applied to POSIX home"
 
@@ -115,18 +127,26 @@ if [[ $has_stow == 1 ]]; then
 	clean "$home_stow" stow --no-folding -d "$repo/packages" -t "$home_stow" "${pkgs[@]}"
 	[[ -L $home_stow/.zshrc ]] || fail "stow: ~/.zshrc is not a symlink"
 	[[ -L $home_stow/.config/git/config ]] || fail "stow: ~/.config/git/config is not a symlink"
+	[[ -L $home_stow/.config/nvim/init.lua ]] || fail "stow: ~/.config/nvim/init.lua is not a symlink"
+	[[ -L $home_stow/.tmux.conf ]] || fail "stow: ~/.tmux.conf is not a symlink"
+	[[ -L $home_stow/.config/herdr/config.toml ]] || fail "stow: ~/.config/herdr/config.toml is not a symlink"
 	[[ ! -L $home_stow/.config ]] || fail "stow: ~/.config was folded into a symlink"
 	[[ ! -L $home_stow/.config/git ]] || fail "stow: ~/.config/git was folded into a symlink"
+	[[ ! -L $home_stow/.config/nvim ]] || fail "stow: ~/.config/nvim was folded into a symlink"
+	[[ ! -L $home_stow/.config/herdr ]] || fail "stow: ~/.config/herdr was folded into a symlink"
 	clean "$home_stow" stow --no-folding --restow -d "$repo/packages" -t "$home_stow" "${pkgs[@]}"
 	ok "stow: applies with --no-folding and restows cleanly"
 	verify_home "$home_stow" "stow"
-	clean "$home_stow" stow -D -d "$repo/packages" -t "$home_stow" starship
+	clean "$home_stow" stow -D -d "$repo/packages" -t "$home_stow" starship herdr
 	[[ ! -e $home_stow/.config/starship.toml ]] || fail "stow -D: starship.toml was not removed"
+	[[ ! -e $home_stow/.config/herdr/config.toml ]] || fail "stow -D: herdr config.toml was not removed"
 	[[ -L $home_stow/.zshrc && -L $home_stow/.config/git/config ]] ||
 		fail "stow -D: sibling packages were affected"
 	[[ $(cat "$home_stow/.config/unmanaged.txt") == "keep-unmanaged" ]] ||
 		fail "stow -D: unmanaged file in ~/.config was affected"
-	ok "stow: uninstalls a single package cleanly without affecting siblings"
+	[[ $(cat "$home_stow/.config/herdr/session.json") == '{"local":true}' ]] ||
+		fail "stow -D: unmanaged ~/.config/herdr/session.json was affected"
+	ok "stow: uninstalls packages cleanly without affecting siblings or runtime files"
 else
 	ok "stow: skipped (not installed; set REQUIRE_STOW=1 to enforce)"
 fi
@@ -172,3 +192,9 @@ chmod +x "$home_rsync/.local/bin/mise"
 	fail "installed mise was not activated in zsh"
 [[ ! -e $home_rsync/mise-misuse ]] || fail "mise was used beyond activation"
 ok "an installed mise is only activated in bash and zsh"
+
+if nvim_bin=$(command -v nvim 2>/dev/null); then
+	nvim_out=$(clean "$home_rsync" "$nvim_bin" --headless -u "$home_rsync/.config/nvim/init.lua" '+echo "NVIM_OK"' +qa 2>&1)
+	[[ $nvim_out == *NVIM_OK* ]] || fail "nvim headless startup failed: $nvim_out"
+	ok "nvim headless baseline loads cleanly"
+fi

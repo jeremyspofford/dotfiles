@@ -27,7 +27,13 @@ class SetupSkillTest(unittest.TestCase):
         self.assertRegex(fm, r"(?m)^name:\s*dotfiles-setup\s*$")
         self.assertRegex(fm, r"(?m)^description:\s*\S+")
 
-        for path in [skill, REPO_ROOT / "README.md", REPO_ROOT / "STATE.md"]:
+        scan_files = [skill, REPO_ROOT / "README.md", REPO_ROOT / "STATE.md"]
+        for pkg in ("nvim", "tmux", "herdr"):
+            pkg_dir = REPO_ROOT / "packages" / pkg
+            self.assertTrue(pkg_dir.is_dir(), f"missing packages/{pkg}")
+            scan_files.extend(p for p in pkg_dir.rglob("*") if p.is_file())
+
+        for path in scan_files:
             body = path.read_text(encoding="utf-8")
             for label, pattern in FORBIDDEN_PATTERNS:
                 self.assertIsNone(

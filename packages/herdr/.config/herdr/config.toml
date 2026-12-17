@@ -1,0 +1,26 @@
+onboarding = false
+# Herdr terminal session defaults; repositories stay in ~/workspace.
+[terminal]
+shell_mode = "auto"
+new_cwd = "follow"
+
+[update]
+# mise owns upgrades (pinned in ~/.config/mise/config.toml).
+version_check = false
+
+[ui]
+confirm_close = true
+
+[experimental]
+pane_history = false
+
+[theme]
+name = "catppuccin"
+auto_switch = false
+
+[ui.toast]
+delivery = "herdr"
+
+# Keybindings
+# [keys]
+# prefix = "ctrl+w"
