@@ -1,8 +1,3 @@
-# Plain mise tool manifest inventoried from Jeremys-MacBook-Pro.local (2026-12-17).
-# Usable standalone by copying to ~/.config/mise/config.toml and running `mise install`,
-# or consumed later by Fleet's optional `mise` backend (L1-2).
-# Dotfiles apply never installs or pins tools automatically (L0-6, L0-9).
-
 [tools]
 node = "24.14.1"
 python = "3.14.5"

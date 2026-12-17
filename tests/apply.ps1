@@ -31,7 +31,8 @@ function Verify-Home([string]$HomeDir, [string]$Label) {
         'Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1',
         '.config\git\config',
         '.config\git\ignore',
-        '.config\starship.toml'
+        '.config\starship.toml',
+        '.config\mise\config.toml'
     )
     foreach ($rel in $expected) {
         if (-not (Test-Path -LiteralPath (Join-Path $HomeDir $rel))) {
@@ -110,7 +111,7 @@ try {
     }
     Ok "PowerShell profiles parse with zero errors"
 
-    $pkgs = @('powershell', 'git', 'starship')
+    $pkgs = @('powershell', 'git', 'starship', 'mise')
 
     # --- Mode 1: Plain copy (robocopy) ---
     $homeCopy = Join-Path $work 'home-robocopy'

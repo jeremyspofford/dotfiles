@@ -10,7 +10,10 @@ on a new machine or let Fleet's optional pluggable backends (`L1-2`) consume the
 |---|---|---|---|
 | `manifests/Brewfile` | Homebrew (`macOS` / Linuxbrew) | `Jeremys-MacBook-Pro.local` (2026-12-17) | `brew bundle --file manifests/Brewfile` |
 | `manifests/apt.txt` | APT (`Debian` / `Ubuntu` / `Pop!_OS` / `WSL`) | `mini-pc` (2026-12-17) | `grep -vE '^\s*(#\|$)' manifests/apt.txt \| xargs -r sudo apt-get install -y` |
-| `manifests/mise.toml` | `mise` (optional runtime/CLI versions) | `Jeremys-MacBook-Pro.local` (2026-12-17) | `mkdir -p ~/.config/mise && cp manifests/mise.toml ~/.config/mise/config.toml && mise install` |
+
+## Cross-platform tool versions (`mise`)
+
+`mise` configuration lives in the opt-in package [packages/mise/.config/mise/config.toml](../packages/mise/.config/mise/config.toml) so `mise use -g` updates the tracked file directly across machines. Dotfiles apply still never requires or invokes `mise` (`L0-6`).
 
 ## Pending host inventories (`L0-7`)
 
