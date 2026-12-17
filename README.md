@@ -12,6 +12,10 @@ Windows (PowerShell) with GNU Stow, plain copy (`rsync` / `robocopy`), or chezmo
 | `packages/powershell` | Native Windows | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` and Windows PowerShell 5.1 loader |
 | `packages/git` | All | `.config/git/config`, `.config/git/ignore` |
 | `packages/starship` | All | `.config/starship.toml` |
+| `packages/agents` | All (opt-in) | Canonical `~/.agents/AGENTS.md` and portable personal `~/.agents/skills/` |
+| `packages/agents-gemini` | All (opt-in) | Thin `~/.gemini/GEMINI.md` pointer to `~/.agents/AGENTS.md` |
+| `packages/agents-gemini-sidecars` | All (opt-in) | Portable cross-platform Antigravity cron sidecars (`~/.gemini/config/sidecars/`) |
+| `packages/agents-claude` | All (opt-in) | Thin `~/.claude/CLAUDE.md` pointer to `~/.agents/AGENTS.md` |
 
 ## Install (macOS and Linux/WSL)
 
@@ -21,6 +25,7 @@ Clone once and choose the packages for this machine:
 mkdir -p ~/workspace
 git clone git@github.com:jeremyspofford/dotfiles.git ~/workspace/dotfiles
 PKGS="shell git starship"
+# Optional AI agent packages: agents agents-gemini agents-gemini-sidecars agents-claude
 ```
 
 ### Option 1: GNU Stow
@@ -57,6 +62,7 @@ chezmoi apply
 New-Item -ItemType Directory -Force "$HOME\workspace" | Out-Null
 git clone git@github.com:jeremyspofford/dotfiles.git "$HOME\workspace\dotfiles"
 $Pkgs = @("powershell", "git", "starship")
+# Optional AI agent packages: "agents", "agents-gemini", "agents-gemini-sidecars", "agents-claude"
 foreach ($pkg in $Pkgs) { robocopy "$HOME\workspace\dotfiles\packages\$pkg" "$HOME" /E /NJH /NJS }
 ```
 
@@ -73,9 +79,10 @@ These files are read if they exist and are never changed by this repository.
 | `~/.zshrc.local`, `~/.bashrc.local`, `~/.commonrc.local`, `~/.aliases.local` | POSIX shell overrides |
 | `~/Documents/PowerShell/Microsoft.PowerShell_profile.local.ps1` | PowerShell overrides |
 | `~/.config/dotfiles/domain` | One word: `personal`, `work`, or `client`. Loads `~/.config/dotfiles/aliases/<word>.zsh` |
+| `~/.gemini/config/{config.json,mcp_config.json}`, `~/.gemini/settings.json` | Machine-local Antigravity state and MCP keys (see [docs/examples/mcp_config.example.json](docs/examples/mcp_config.example.json)) |
 
 ## More
 
 - [Specification](docs/spec/README.md)
 - [State](STATE.md) and [known gaps](docs/inventory/GAPS.md)
-- Tests: `bash tests/apply.sh` (POSIX) and `pwsh -NoProfile -File tests/apply.ps1` (Windows). Both use throwaway homes.
+- Tests: `python3 -m unittest discover -s tests -v`, `bash tests/apply.sh` (POSIX), and `pwsh -NoProfile -File tests/apply.ps1` (Windows). Apply tests use throwaway homes.

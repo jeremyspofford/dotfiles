@@ -1,0 +1,20 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=America/New_York 30 8 * * 1-5",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "Check open pull requests and failing checks in GitHub repository jeremyspofford/portfolio. Use `gh pr list --repo jeremyspofford/portfolio --state open --json number,title,headRefName,url,updatedAt,statusCheckRollup`, `gh pr checks <number> --repo jeremyspofford/portfolio` for any open PR, and `gh run list --repo jeremyspofford/portfolio --limit 10 --json databaseId,workflowName,displayTitle,headBranch,conclusion,status,createdAt,url`. Return a short plain-English summary (no em dashes): list each open PR with its check status, flag any failing checks or recent failed workflow runs with links, or state clearly if everything is green. Strictly read-only: never merge, approve, edit, or push anything."
+  ],
+  "restart_policy": "always",
+  "display_name": "Portfolio PR Check",
+  "description": "Every weekday at 8:30 AM (America/New_York), checks jeremyspofford/portfolio for open pull requests and failing checks and returns a short summary.",
+  "agent_permissions": {
+    "access_grants": [
+      "command(gh pr list)",
+      "command(gh pr checks)",
+      "command(gh run list)"
+    ]
+  }
+}
