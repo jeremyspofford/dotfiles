@@ -1,6 +1,6 @@
 # Proposal: Manager-Agnostic Dotfiles, AI Agent Config Sync, and App Manifests
 
-Status: **Owner decisions recorded (2026-12-17). Ready for implementation on owner go-ahead.** No config files have been copied and no existing `home/` files or settled specs have been altered in this PR yet.
+Status: **Implemented and evolved into a 3-repo suite (2026-12-17).** Base dotfiles (`shell`, `powershell`, `git`, `starship`) and `manifests/` live in `jeremyspofford/dotfiles`; AI agent configs, selectable `catalog/{skills,sidecars,rules,mcps}/`, and the Obsidian vault starter moved to [jeremyspofford/agent-configs](https://github.com/jeremyspofford/agent-configs). Kept below as the historical architecture proposal and Fleet interface reference.
 
 This proposal covers:
 1. A plain-file dotfiles repository layout for macOS, Linux/WSL, and native Windows (PowerShell) with zero manager lock-in and an AI-agent-agnostic core.
@@ -261,20 +261,20 @@ PKGS="shell git starship agents agents-gemini"
 1. Preview first (dry run):
    ```bash
    for pkg in $PKGS; do
-     rsync -ai --dry-run ~/workspace/dotfiles/packages/"$pkg"/ "$HOME"/
+     rsync -aiO --dry-run ~/workspace/dotfiles/packages/"$pkg"/ "$HOME"/
    done
    ```
 2. Apply:
    ```bash
    for pkg in $PKGS; do
-     rsync -ai ~/workspace/dotfiles/packages/"$pkg"/ "$HOME"/
+     rsync -aiO ~/workspace/dotfiles/packages/"$pkg"/ "$HOME"/
    done
    ```
 3. Update later:
    ```bash
    git -C ~/workspace/dotfiles pull --ff-only
    for pkg in $PKGS; do
-     rsync -ai ~/workspace/dotfiles/packages/"$pkg"/ "$HOME"/
+     rsync -aiO ~/workspace/dotfiles/packages/"$pkg"/ "$HOME"/
    done
    ```
 4. Check drift:
