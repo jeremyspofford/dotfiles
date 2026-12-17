@@ -1,25 +1,67 @@
 # dotfiles
 
-Personal dotfiles managed by [chezmoi](https://www.chezmoi.io). They need only Git and
-chezmoi, and run on macOS, Linux, WSL and Windows.
+Plain personal dotfiles organized as opt-in packages under `packages/`. Zero manager
+logic, zero templates, no manager lock-in. Works on macOS, Linux, WSL, and native
+Windows (PowerShell) with GNU Stow, plain copy (`rsync` / `robocopy`), or chezmoi.
 
-## Install
+## Packages
 
-Preview first, because applying overwrites the files listed by `chezmoi managed`.
+| Package | Target platforms | Contents |
+|---|---|---|
+| `packages/shell` | macOS, Linux, WSL | `.zshrc`, `.zshenv`, `.zprofile`, `.bashrc`, `.bash_profile`, `.commonrc`, `.aliases`, `.config/dotfiles/` |
+| `packages/powershell` | Native Windows | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` and Windows PowerShell 5.1 loader |
+| `packages/git` | All | `.config/git/config`, `.config/git/ignore` |
+| `packages/starship` | All | `.config/starship.toml` |
+
+## Install (macOS and Linux/WSL)
+
+Clone once and choose the packages for this machine:
 
 ```bash
-chezmoi init --ssh jeremyspofford/dotfiles
+mkdir -p ~/workspace
+git clone git@github.com:jeremyspofford/dotfiles.git ~/workspace/dotfiles
+PKGS="shell git starship"
 ```
 
+### Option 1: GNU Stow
+
 ```bash
+stow --no-folding -n -v -d ~/workspace/dotfiles/packages -t "$HOME" $PKGS   # preview
+stow --no-folding -v -d ~/workspace/dotfiles/packages -t "$HOME" $PKGS      # apply
+```
+
+### Option 2: Plain copy (`rsync`, no manager installed)
+
+```bash
+for pkg in $PKGS; do rsync -aiO --dry-run ~/workspace/dotfiles/packages/"$pkg"/ "$HOME"/; done
+for pkg in $PKGS; do rsync -aiO ~/workspace/dotfiles/packages/"$pkg"/ "$HOME"/; done
+```
+
+### Option 3: chezmoi
+
+```bash
+chezmoi init
+tmp=$(mktemp -d)
+for pkg in $PKGS; do
+  COPYFILE_DISABLE=1 tar -C ~/workspace/dotfiles/packages/"$pkg" -cf "$tmp/$pkg.tar" .
+  chezmoi import --destination "$HOME" "$tmp/$pkg.tar"
+done
+rm -rf "$tmp"
 chezmoi diff
-```
-
-```bash
 chezmoi apply
 ```
 
-To update later, run `chezmoi update`.
+## Install (native Windows PowerShell)
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\workspace" | Out-Null
+git clone git@github.com:jeremyspofford/dotfiles.git "$HOME\workspace\dotfiles"
+$Pkgs = @("powershell", "git", "starship")
+foreach ($pkg in $Pkgs) { robocopy "$HOME\workspace\dotfiles\packages\$pkg" "$HOME" /E /NJH /NJS }
+```
+
+See [docs/proposals/ai-agent-config-sync.md](docs/proposals/ai-agent-config-sync.md) for
+full update, drift, and Windows `chezmoi` steps.
 
 ## Machine-only settings
 
@@ -27,12 +69,13 @@ These files are read if they exist and are never changed by this repository.
 
 | File | For |
 |---|---|
-| `~/.gitconfig` | Git identity and credentials. Created once if missing |
-| `~/.zshrc.local`, `~/.bashrc.local`, `~/.commonrc.local`, `~/.aliases.local` | Shell settings |
-| `~/.config/dotfiles/domain` | One word: `personal`, `work` or `client`. Loads `~/.config/dotfiles/aliases/<word>.zsh` |
+| `~/.gitconfig` | Git identity and credentials (see [docs/examples/gitconfig.example](docs/examples/gitconfig.example)) |
+| `~/.zshrc.local`, `~/.bashrc.local`, `~/.commonrc.local`, `~/.aliases.local` | POSIX shell overrides |
+| `~/Documents/PowerShell/Microsoft.PowerShell_profile.local.ps1` | PowerShell overrides |
+| `~/.config/dotfiles/domain` | One word: `personal`, `work`, or `client`. Loads `~/.config/dotfiles/aliases/<word>.zsh` |
 
 ## More
 
 - [Specification](docs/spec/README.md)
 - [State](STATE.md) and [known gaps](docs/inventory/GAPS.md)
-- Test: `bash tests/apply.sh`. It uses a throwaway home.
+- Tests: `bash tests/apply.sh` (POSIX) and `pwsh -NoProfile -File tests/apply.ps1` (Windows). Both use throwaway homes.

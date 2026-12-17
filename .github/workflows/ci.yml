@@ -43,8 +43,9 @@ jobs:
       - name: Lint shell files
         run: |
           shellcheck tests/apply.sh
-          shellcheck -s bash -e SC1090,SC1091 home/dot_bashrc home/dot_bash_profile home/dot_commonrc \
-            home/dot_aliases home/dot_config/dotfiles/*.zsh home/dot_config/dotfiles/aliases/*.zsh
+          shellcheck -s bash -e SC1090,SC1091 packages/shell/.bashrc packages/shell/.bash_profile \
+            packages/shell/.commonrc packages/shell/.aliases \
+            packages/shell/.config/dotfiles/*.zsh packages/shell/.config/dotfiles/aliases/*.zsh
 
   apply:
     name: apply (${{ matrix.os }})
@@ -62,9 +63,12 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Install Zsh
+      - name: Install Zsh and Stow (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update -qq && sudo apt-get install -qqy zsh
+        run: sudo apt-get update -qq && sudo apt-get install -qqy zsh stow
+      - name: Install Stow (macOS)
+        if: runner.os == 'macOS'
+        run: brew install stow
       - name: Install chezmoi (POSIX)
         if: runner.os != 'Windows'
         run: |
@@ -81,13 +85,15 @@ jobs:
           Invoke-WebRequest -Uri "https://github.com/twpayne/chezmoi/releases/download/v2.74.1/chezmoi_2.74.1_windows_amd64.zip" -OutFile $zip
           Expand-Archive -Path $zip -DestinationPath $bin -Force
           Add-Content -Path $env:GITHUB_PATH -Value $bin
-      - name: Apply to a clean home
+      - name: Apply to clean homes (POSIX)
+        if: runner.os != 'Windows'
+        env:
+          REQUIRE_STOW: "1"
+          REQUIRE_CHEZMOI: "1"
         run: bash tests/apply.sh
-      - name: Apply from PowerShell
+      - name: Apply to clean homes (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: |
-          chezmoi init --source "$PWD" --apply --force
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          chezmoi --source "$PWD" verify
-          exit $LASTEXITCODE
+        env:
+          REQUIRE_CHEZMOI: "1"
+        run: pwsh -NoProfile -File tests/apply.ps1

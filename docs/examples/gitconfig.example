@@ -1,0 +1,9 @@
+# Example machine-local ~/.gitconfig (never managed by dotfiles).
+# Shared defaults live in ~/.config/git/config; settings here override them.
+# Set on a new machine with:
+#   git config --global user.name "Your Name"
+#   git config --global user.email "you@example.com"
+
+[user]
+	name = Your Name
+	email = you@example.com

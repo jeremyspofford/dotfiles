@@ -1,6 +1,6 @@
 # Specification
 
-Owner rulings as of 2026-12-06. Rulings are settled; change them only on a new owner
+Owner rulings as of 2026-12-17. Rulings are settled; change them only on a new owner
 ruling. Sections marked as builder choices, and the open questions, are not rulings.
 
 | Document | Covers |
