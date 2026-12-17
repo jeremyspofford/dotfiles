@@ -78,6 +78,15 @@ foreach ($pkg in $Pkgs) { robocopy "$HOME\workspace\dotfiles\packages\$pkg" "$HO
 See [docs/proposals/ai-agent-config-sync.md](docs/proposals/ai-agent-config-sync.md) for
 full update, drift, and Windows `chezmoi` steps.
 
+## App manifests (optional, standalone)
+
+Plain native manifests live under [manifests/](manifests/README.md) (`Brewfile`, `mise.toml`),
+inventoried from real machines. Dotfiles apply never installs tools automatically.
+
+```bash
+brew bundle --file ~/workspace/dotfiles/manifests/Brewfile
+```
+
 ## Machine-only settings
 
 These files are read if they exist and are never changed by this repository.

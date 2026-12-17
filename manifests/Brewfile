@@ -1,0 +1,12 @@
+# Plain Homebrew manifest inventoried from Jeremys-MacBook-Pro.local (2026-12-17).
+# Usable standalone: brew bundle --file manifests/Brewfile
+# Dotfiles apply never runs Homebrew automatically (L0-6, L0-9).
+
+brew "bash"
+brew "git"
+brew "herdr"
+brew "mise"
+brew "stow"
+brew "tmux"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
