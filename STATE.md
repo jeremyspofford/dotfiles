@@ -11,8 +11,8 @@ Updated 2026-12-17.
 | Mac AI agent inventory and sync proposal | PR 8 | yes, inventoried `Jeremys-MacBook-Pro.local` (read-only) |
 | Plain `packages/` layout, PowerShell package, multi-manager CI | PR 9 | yes, `Jeremys-MacBook-Pro.local` and `mini-pc` (Pop!_OS 24.04) via GNU Stow (`--no-folding`); Dell pending |
 | AI-agent-agnostic packages split to `jeremyspofford/agent-configs` + onboarding skills | PR 12 | yes, `Jeremys-MacBook-Pro.local` and `mini-pc` via GNU Stow (`--no-folding`) |
-| Plain declarative `manifests/` (`Brewfile`, `mise.toml`, `apt.txt`) | PR 13+ | inventoried from `Jeremys-MacBook-Pro.local` and `mini-pc` |
-| Opt-in `nvim`, `tmux`, `herdr` packages + multi-repo update snippet | current | verified locally on Mac and `mini-pc` via GNU Stow (`--no-folding`) |
+| Plain declarative `manifests/` (`Brewfile`, `apt.txt`) + opt-in `packages/mise` | PR 13+ | inventoried from `Jeremys-MacBook-Pro.local` and `mini-pc`; `packages/mise` stowed live |
+| Opt-in `nvim`, `tmux`, `herdr` packages + multi-repo update snippet | PR 19 | verified live on Mac and `mini-pc` via GNU Stow (`--no-folding`) |
 
 Layer 0 is a modular 2-repo split (`dotfiles` + `agent-configs`, plus optional `agent-configs-private` overlay), with Layer 1 (`fleet`) designed to compose any combination of them. Layer 1 has not been started.
 

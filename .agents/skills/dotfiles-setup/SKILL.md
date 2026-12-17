@@ -16,8 +16,8 @@ Ask the user:
    - Recommend the base platform package set:
      - macOS / Linux / WSL: `shell`, `git`, `starship`
      - Native Windows: `powershell`, `git`, `starship`
-   - Also offer optional tool packages (`nvim`, `tmux`, `herdr`) and ask per tool whether the user wants:
-     - This repository's package (`packages/nvim`, `packages/tmux`, `packages/herdr`)
+   - Also offer optional tool packages (`nvim`, `tmux`, `herdr`, `mise`) and ask per tool whether the user wants:
+     - This repository's package (`packages/nvim`, `packages/tmux`, `packages/herdr`, `packages/mise`)
      - To keep their existing local config
      - To skip it and use another setup (such as `kickstart.nvim`, `LazyVim`, or their own repo)
    - Confirm the final list of packages they want.

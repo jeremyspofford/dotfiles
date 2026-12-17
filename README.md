@@ -30,6 +30,7 @@ Read .agents/skills/dotfiles-setup/SKILL.md in this repo and walk me through set
 | `packages/nvim` | All (opt-in) | `.config/nvim/init.lua` (omit if you use LazyVim, kickstart.nvim, or your own Neovim repo) |
 | `packages/tmux` | macOS, Linux, WSL (opt-in) | `.tmux.conf` (omit if you keep a different tmux config) |
 | `packages/herdr` | macOS, Linux, WSL (opt-in) | `.config/herdr/config.toml` |
+| `packages/mise` | All (opt-in) | `.config/mise/config.toml` (shared `mise` tool pins; `dotfiles` apply never requires `mise` on `PATH`) |
 
 ## Manual install (macOS and Linux/WSL)
 
@@ -38,7 +39,7 @@ Clone once and choose the packages for this machine:
 ```bash
 mkdir -p ~/workspace
 git clone git@github.com:jeremyspofford/dotfiles.git ~/workspace/dotfiles
-PKGS="shell git starship"          # optional: nvim tmux herdr
+PKGS="shell git starship"          # optional: nvim tmux herdr mise
 ```
 
 ### Option 1: GNU Stow
@@ -88,10 +89,10 @@ If you use `dotfiles`, `agent-configs`, and optional `agent-configs-private` tog
 On macOS, Linux, or WSL (GNU Stow):
 
 ```bash
-for r in dotfiles agent-configs agent-configs-private; do if [ -d "$HOME/workspace/$r/.git" ]; then git -C "$HOME/workspace/$r" pull --ff-only || exit 1; fi; done && stow --no-folding --restow -d ~/workspace/dotfiles/packages -t "$HOME" shell git starship nvim tmux herdr && stow --no-folding --restow -d ~/workspace/agent-configs/packages -t "$HOME" agents agents-gemini agents-claude && if [ -f ~/workspace/agent-configs-private/scripts/apply-templates.py ]; then python3 ~/workspace/agent-configs-private/scripts/apply-templates.py; fi
+for r in dotfiles agent-configs agent-configs-private; do if [ -d "$HOME/workspace/$r/.git" ]; then git -C "$HOME/workspace/$r" pull --ff-only || exit 1; fi; done && stow --no-folding --restow -d ~/workspace/dotfiles/packages -t "$HOME" shell git starship nvim tmux herdr mise && stow --no-folding --restow -d ~/workspace/agent-configs/packages -t "$HOME" agents agents-gemini agents-claude && if [ -f ~/workspace/agent-configs-private/scripts/apply-templates.py ]; then python3 ~/workspace/agent-configs-private/scripts/apply-templates.py; fi
 ```
 
-Drop `nvim`, `tmux`, or `herdr` from the `stow --restow` list on hosts where you skipped those packages, and append any chosen `catalog/skills/` or `catalog/sidecars/` items if you sync them too.
+Drop `nvim`, `tmux`, `herdr`, or `mise` from the `stow --restow` list on hosts where you skipped those packages, and append any chosen `catalog/skills/`, `catalog/rules/`, or `catalog/sidecars/` items if you sync them too.
 
 On native Windows PowerShell:
 
@@ -107,8 +108,9 @@ foreach ($r in @("dotfiles", "agent-configs", "agent-configs-private")) { $p = "
 
 ## App manifests (optional, standalone)
 
-Plain native manifests live under [manifests/](manifests/README.md) (`Brewfile`, `mise.toml`),
-inventoried from real machines. Dotfiles apply never installs tools automatically.
+Plain native manifests live under [manifests/](manifests/README.md) (`Brewfile`, `apt.txt`),
+inventoried from real machines. `mise` tool configuration lives in the opt-in
+`packages/mise` package above. Dotfiles apply never installs tools automatically.
 
 ```bash
 brew bundle --file ~/workspace/dotfiles/manifests/Brewfile

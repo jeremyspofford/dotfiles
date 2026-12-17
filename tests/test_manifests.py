@@ -19,8 +19,8 @@ FORBIDDEN_PATTERNS = [
 
 class ManifestsTest(unittest.TestCase):
     def test_mise_toml_parses_cleanly(self):
-        mise_file = MANIFESTS_DIR / "mise.toml"
-        self.assertTrue(mise_file.is_file(), "manifests/mise.toml missing")
+        mise_file = REPO_ROOT / "packages" / "mise" / ".config" / "mise" / "config.toml"
+        self.assertTrue(mise_file.is_file(), "packages/mise/.config/mise/config.toml missing")
         data = tomllib.loads(mise_file.read_text(encoding="utf-8"))
         self.assertIn("tools", data)
         self.assertGreaterEqual(len(data["tools"]), 1)

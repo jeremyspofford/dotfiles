@@ -28,7 +28,7 @@ class SetupSkillTest(unittest.TestCase):
         self.assertRegex(fm, r"(?m)^description:\s*\S+")
 
         scan_files = [skill, REPO_ROOT / "README.md", REPO_ROOT / "STATE.md"]
-        for pkg in ("nvim", "tmux", "herdr"):
+        for pkg in ("nvim", "tmux", "herdr", "mise"):
             pkg_dir = REPO_ROOT / "packages" / pkg
             self.assertTrue(pkg_dir.is_dir(), f"missing packages/{pkg}")
             scan_files.extend(p for p in pkg_dir.rglob("*") if p.is_file())
