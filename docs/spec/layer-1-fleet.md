@@ -3,10 +3,11 @@
 Fleet code does not belong in this repository.
 
 - **L1-1** Fleet core is tiny: git sync, dotfiles apply, machine registry.
-- **L1-2** Tool backends are pluggable per machine or profile. The default is `none`: Fleet
-  adopts and reports what is installed, and installs and pins nothing unless a backend is
-  chosen. Mise, asdf, Homebrew and winget are options. No backend is the default or a hard
-  dependency.
+- **L1-2** (clarified 2026-12-17) Tool backends are pluggable per machine or profile. The default
+  is `none`: Fleet adopts and reports what is installed, and installs and pins nothing unless a
+  backend is chosen. Mise, asdf, Homebrew, apt, and winget are options. No backend is the default
+  or a hard dependency. Backends consume plain declarative manifests (`manifests/`) via a 4-verb
+  contract (`detect`, `adopt`, `apply`, `drift`).
 - **L1-3** `fleet tools adopt` records the in-use installed version and never overwrites a
   recorded one.
 - **L1-4** Machines are listed by actual hostname.
@@ -19,3 +20,7 @@ Fleet code does not belong in this repository.
 - **L1-11** Nova can incorporate Fleet later. Fleet never depends on Nova.
 - **L1-12** WSL instances Fleet creates are named `<machine>-<distro>-<scope>`, for example
   `dell-ubuntu-26.04-alertventure`. Sibling-WSL support is a later Layer 1 run.
+- **L1-13** (added 2026-12-17) Dotfiles manager backends are pluggable (`chezmoi`, `stow`,
+  `copy`/`none`, and `other`) via a 4-verb contract (`detect`, `apply`, `update`, `drift`) with
+  a normalized JSON drift schema and standard exit codes (`0` clean, `1` error, `2` drift). See
+  [docs/proposals/ai-agent-config-sync.md](../proposals/ai-agent-config-sync.md).
