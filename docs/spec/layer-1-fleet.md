@@ -24,3 +24,10 @@ Fleet code does not belong in this repository.
   `copy`/`none`, and `other`) via a 4-verb contract (`detect`, `apply`, `update`, `drift`) with
   a normalized JSON drift schema and standard exit codes (`0` clean, `1` error, `2` drift). See
   [docs/proposals/ai-agent-config-sync.md](../proposals/ai-agent-config-sync.md).
+- **L1-14** (added 2026-12-17) Suite composition and Fleet onboarding skill contract:
+  Fleet accepts optional repository references in `~/.config/fleet/config.toml` for `dotfiles`,
+  `agent-configs`, and any private overlay repo (a user's own repos, forks of ours, or omitted).
+  Fleet ships a suite onboarding skill at `.agents/skills/fleet-setup/SKILL.md` (linked from
+  Fleet's `README.md`) that sets up Fleet, connects whichever optional repos the user chooses,
+  detects their dotfiles manager, and delegates repo-specific customization to each connected
+  repo's own `.agents/skills/<repo>-setup/SKILL.md`.

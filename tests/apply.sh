@@ -58,21 +58,14 @@ for manager in mise asdf; do
 done
 ok "no version manager on PATH"
 
-pkgs=(shell git starship agents agents-gemini agents-gemini-sidecars agents-claude)
+pkgs=(shell git starship)
 
 seed_existing() {
 	local h=$1
-	mkdir -p "$h/.ssh" "$h/.config" "$h/.gemini/config/sidecars/local-job" \
-		"$h/.agents/skills/local-skill" "$h/.claude"
+	mkdir -p "$h/.ssh" "$h/.config"
 	printf '[user]\n\tname = Keep Me\n' >"$h/.gitconfig"
 	printf 'Host keep\n' >"$h/.ssh/config"
 	printf 'keep-unmanaged\n' >"$h/.config/unmanaged.txt"
-	printf '{"remoteControlHostname":"keep-host"}\n' >"$h/.gemini/config/config.json"
-	printf '{"mcpServers":{"local":{"command":"keep"}}}\n' >"$h/.gemini/config/mcp_config.json"
-	printf '{"mcpServers":{"local":{"command":"keep"}}}\n' >"$h/.gemini/settings.json"
-	printf '{"local":true}\n' >"$h/.gemini/config/sidecars/local-job/sidecar.json"
-	printf '# local skill\n' >"$h/.agents/skills/local-skill/SKILL.md"
-	printf '{"local":true}\n' >"$h/.claude/settings.json"
 }
 
 verify_home() {
@@ -87,24 +80,6 @@ verify_home() {
 		fail "$label: existing .ssh/config was changed"
 	[[ $(cat "$h/.config/unmanaged.txt") == "keep-unmanaged" ]] ||
 		fail "$label: unmanaged file in ~/.config was lost"
-	[[ $(cat "$h/.gemini/config/config.json") == '{"remoteControlHostname":"keep-host"}' ]] ||
-		fail "$label: unmanaged ~/.gemini/config/config.json was changed"
-	[[ $(cat "$h/.gemini/config/mcp_config.json") == '{"mcpServers":{"local":{"command":"keep"}}}' ]] ||
-		fail "$label: unmanaged ~/.gemini/config/mcp_config.json was changed"
-	[[ $(cat "$h/.gemini/settings.json") == '{"mcpServers":{"local":{"command":"keep"}}}' ]] ||
-		fail "$label: unmanaged ~/.gemini/settings.json was changed"
-	[[ $(cat "$h/.gemini/config/sidecars/local-job/sidecar.json") == '{"local":true}' ]] ||
-		fail "$label: unmanaged local sidecar was changed"
-	[[ $(cat "$h/.agents/skills/local-skill/SKILL.md") == "# local skill" ]] ||
-		fail "$label: unmanaged local skill was changed"
-	[[ $(cat "$h/.claude/settings.json") == '{"local":true}' ]] ||
-		fail "$label: unmanaged ~/.claude/settings.json was changed"
-	[[ -f $h/.agents/AGENTS.md ]] || fail "$label: missing ~/.agents/AGENTS.md"
-	[[ -f $h/.agents/skills/eli5/SKILL.md ]] || fail "$label: missing ~/.agents/skills/eli5/SKILL.md"
-	[[ -f $h/.gemini/GEMINI.md ]] || fail "$label: missing ~/.gemini/GEMINI.md"
-	[[ -f $h/.gemini/config/sidecars/portfolio-pr-check/sidecar.json ]] ||
-		fail "$label: missing sidecar portfolio-pr-check"
-	[[ -f $h/.claude/CLAUDE.md ]] || fail "$label: missing ~/.claude/CLAUDE.md"
 	[[ ! -e $h/Documents/PowerShell/Microsoft.PowerShell_profile.ps1 ]] ||
 		fail "$label: Windows PowerShell profile applied to POSIX home"
 
@@ -140,16 +115,8 @@ if [[ $has_stow == 1 ]]; then
 	clean "$home_stow" stow --no-folding -d "$repo/packages" -t "$home_stow" "${pkgs[@]}"
 	[[ -L $home_stow/.zshrc ]] || fail "stow: ~/.zshrc is not a symlink"
 	[[ -L $home_stow/.config/git/config ]] || fail "stow: ~/.config/git/config is not a symlink"
-	[[ -L $home_stow/.agents/AGENTS.md ]] || fail "stow: ~/.agents/AGENTS.md is not a symlink"
-	[[ -L $home_stow/.gemini/GEMINI.md ]] || fail "stow: ~/.gemini/GEMINI.md is not a symlink"
 	[[ ! -L $home_stow/.config ]] || fail "stow: ~/.config was folded into a symlink"
 	[[ ! -L $home_stow/.config/git ]] || fail "stow: ~/.config/git was folded into a symlink"
-	[[ ! -L $home_stow/.gemini ]] || fail "stow: ~/.gemini was folded into a symlink"
-	[[ ! -L $home_stow/.gemini/config ]] || fail "stow: ~/.gemini/config was folded into a symlink"
-	[[ ! -L $home_stow/.gemini/config/sidecars ]] || fail "stow: ~/.gemini/config/sidecars was folded into a symlink"
-	[[ ! -L $home_stow/.agents ]] || fail "stow: ~/.agents was folded into a symlink"
-	[[ ! -L $home_stow/.agents/skills ]] || fail "stow: ~/.agents/skills was folded into a symlink"
-	[[ ! -L $home_stow/.claude ]] || fail "stow: ~/.claude was folded into a symlink"
 	clean "$home_stow" stow --no-folding --restow -d "$repo/packages" -t "$home_stow" "${pkgs[@]}"
 	ok "stow: applies with --no-folding and restows cleanly"
 	verify_home "$home_stow" "stow"

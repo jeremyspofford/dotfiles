@@ -4,6 +4,21 @@ Plain personal dotfiles organized as opt-in packages under `packages/`. Zero man
 logic, zero templates, no manager lock-in. Works on macOS, Linux, WSL, and native
 Windows (PowerShell) with GNU Stow, plain copy (`rsync` / `robocopy`), or chezmoi.
 
+Part of a modular 3-repo suite:
+- **jeremyspofford/dotfiles** (this repo): shell, PowerShell, Git, and Starship dotfiles
+- [jeremyspofford/agent-configs](https://github.com/jeremyspofford/agent-configs): AI-agent-agnostic rules, personal skills, thin per-agent adapters, portable sidecars, and Obsidian vault starter
+- `fleet` (future Layer 1 orchestrator): manages any combination of `dotfiles`, `agent-configs`, and private overlays across machines
+
+## Interactive setup with an AI agent
+
+This repository includes an onboarding skill at
+[.agents/skills/dotfiles-setup/SKILL.md](.agents/skills/dotfiles-setup/SKILL.md).
+Clone the repo and give any AI coding agent this prompt:
+
+```text
+Read .agents/skills/dotfiles-setup/SKILL.md in this repo and walk me through setting up and customizing my dotfiles.
+```
+
 ## Packages
 
 | Package | Target platforms | Contents |
@@ -12,12 +27,8 @@ Windows (PowerShell) with GNU Stow, plain copy (`rsync` / `robocopy`), or chezmo
 | `packages/powershell` | Native Windows | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` and Windows PowerShell 5.1 loader |
 | `packages/git` | All | `.config/git/config`, `.config/git/ignore` |
 | `packages/starship` | All | `.config/starship.toml` |
-| `packages/agents` | All (opt-in) | Canonical `~/.agents/AGENTS.md` and portable personal `~/.agents/skills/` |
-| `packages/agents-gemini` | All (opt-in) | Thin `~/.gemini/GEMINI.md` pointer to `~/.agents/AGENTS.md` |
-| `packages/agents-gemini-sidecars` | All (opt-in) | Portable cross-platform Antigravity cron sidecars (`~/.gemini/config/sidecars/`) |
-| `packages/agents-claude` | All (opt-in) | Thin `~/.claude/CLAUDE.md` pointer to `~/.agents/AGENTS.md` |
 
-## Install (macOS and Linux/WSL)
+## Manual install (macOS and Linux/WSL)
 
 Clone once and choose the packages for this machine:
 
@@ -25,7 +36,6 @@ Clone once and choose the packages for this machine:
 mkdir -p ~/workspace
 git clone git@github.com:jeremyspofford/dotfiles.git ~/workspace/dotfiles
 PKGS="shell git starship"
-# Optional AI agent packages: agents agents-gemini agents-gemini-sidecars agents-claude
 ```
 
 ### Option 1: GNU Stow
@@ -56,13 +66,12 @@ chezmoi diff
 chezmoi apply
 ```
 
-## Install (native Windows PowerShell)
+## Manual install (native Windows PowerShell)
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\workspace" | Out-Null
 git clone git@github.com:jeremyspofford/dotfiles.git "$HOME\workspace\dotfiles"
 $Pkgs = @("powershell", "git", "starship")
-# Optional AI agent packages: "agents", "agents-gemini", "agents-gemini-sidecars", "agents-claude"
 foreach ($pkg in $Pkgs) { robocopy "$HOME\workspace\dotfiles\packages\$pkg" "$HOME" /E /NJH /NJS }
 ```
 
@@ -79,7 +88,6 @@ These files are read if they exist and are never changed by this repository.
 | `~/.zshrc.local`, `~/.bashrc.local`, `~/.commonrc.local`, `~/.aliases.local` | POSIX shell overrides |
 | `~/Documents/PowerShell/Microsoft.PowerShell_profile.local.ps1` | PowerShell overrides |
 | `~/.config/dotfiles/domain` | One word: `personal`, `work`, or `client`. Loads `~/.config/dotfiles/aliases/<word>.zsh` |
-| `~/.gemini/config/{config.json,mcp_config.json}`, `~/.gemini/settings.json` | Machine-local Antigravity state and MCP keys (see [docs/examples/mcp_config.example.json](docs/examples/mcp_config.example.json)) |
 
 ## More
 

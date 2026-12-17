@@ -15,14 +15,17 @@
   default and never a hard dependency.
 - **L0-7** Content comes from config files that exist on a real machine. Configs that cannot
   be inventoried are listed as gaps, never invented.
-- **L0-8** (revised 2026-12-17) AI agent configs are opt-in and AI-agent-agnostic. Canonical
-  sanitized global rules and personal skills live in `packages/agents/` (`~/.agents/`), with thin
-  per-agent adapter packages (`packages/agents-gemini/`, `packages/agents-gemini-sidecars/`,
-  `packages/agents-claude/`). The repository stays public: no secrets, tokens, hardcoded
-  `/Users/<name>/` paths, or employer/client names.
+- **L0-8** (revised 2026-12-17) AI agent configs live in sibling Layer 0 repository
+  `jeremyspofford/agent-configs`, using the same plain `packages/<topic>/` layout (zero manager
+  lock-in) plus an optional `templates/obsidian-vault/` starter and interactive setup skill.
+  Keeping `dotfiles` and `agent-configs` separate lets users adopt either independently or
+  compose both through Fleet.
 - **L0-9** (added 2026-12-17) Plain declarative app manifests may live under `manifests/` as
   standard native files (`Brewfile`, `winget.json`, `apt.txt`, `mise.toml`), usable standalone
   or via Fleet pluggable backends. Dotfiles apply never installs or pins applications.
+- **L0-10** (added 2026-12-17) Each repository in the suite ships its own interactive AI
+  onboarding skill at `.agents/skills/<repo>-setup/SKILL.md` (linked from `README.md`) so any
+  AI coding agent can walk a user through customizing and applying that repo standalone.
 
 ## Builder choice: what "applies cleanly" means
 

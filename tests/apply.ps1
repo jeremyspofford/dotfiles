@@ -20,18 +20,9 @@ function Ok([string]$Message) {
 function Seed-Existing([string]$HomeDir) {
     New-Item -ItemType Directory -Force (Join-Path $HomeDir '.ssh') | Out-Null
     New-Item -ItemType Directory -Force (Join-Path $HomeDir '.config') | Out-Null
-    New-Item -ItemType Directory -Force (Join-Path $HomeDir '.gemini\config\sidecars\local-job') | Out-Null
-    New-Item -ItemType Directory -Force (Join-Path $HomeDir '.agents\skills\local-skill') | Out-Null
-    New-Item -ItemType Directory -Force (Join-Path $HomeDir '.claude') | Out-Null
     Set-Content -Path (Join-Path $HomeDir '.gitconfig') -Value "[user]`n`tname = Keep Me`n" -NoNewline
     Set-Content -Path (Join-Path $HomeDir '.ssh\config') -Value "Host keep`n" -NoNewline
     Set-Content -Path (Join-Path $HomeDir '.config\unmanaged.txt') -Value "keep-unmanaged`n" -NoNewline
-    Set-Content -Path (Join-Path $HomeDir '.gemini\config\config.json') -Value '{"remoteControlHostname":"keep-host"}' -NoNewline
-    Set-Content -Path (Join-Path $HomeDir '.gemini\config\mcp_config.json') -Value '{"mcpServers":{"local":{"command":"keep"}}}' -NoNewline
-    Set-Content -Path (Join-Path $HomeDir '.gemini\settings.json') -Value '{"mcpServers":{"local":{"command":"keep"}}}' -NoNewline
-    Set-Content -Path (Join-Path $HomeDir '.gemini\config\sidecars\local-job\sidecar.json') -Value '{"local":true}' -NoNewline
-    Set-Content -Path (Join-Path $HomeDir '.agents\skills\local-skill\SKILL.md') -Value "# local skill`n" -NoNewline
-    Set-Content -Path (Join-Path $HomeDir '.claude\settings.json') -Value '{"local":true}' -NoNewline
 }
 
 function Verify-Home([string]$HomeDir, [string]$Label) {
@@ -40,12 +31,7 @@ function Verify-Home([string]$HomeDir, [string]$Label) {
         'Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1',
         '.config\git\config',
         '.config\git\ignore',
-        '.config\starship.toml',
-        '.agents\AGENTS.md',
-        '.agents\skills\eli5\SKILL.md',
-        '.gemini\GEMINI.md',
-        '.gemini\config\sidecars\portfolio-pr-check\sidecar.json',
-        '.claude\CLAUDE.md'
+        '.config\starship.toml'
     )
     foreach ($rel in $expected) {
         if (-not (Test-Path -LiteralPath (Join-Path $HomeDir $rel))) {
@@ -90,24 +76,6 @@ function Verify-Home([string]$HomeDir, [string]$Label) {
     if ($unmanaged -ne "keep-unmanaged`n") {
         Fail "$Label`: unmanaged file in .config was changed"
     }
-    if ((Get-Content -Raw (Join-Path $HomeDir '.gemini\config\config.json')) -ne '{"remoteControlHostname":"keep-host"}') {
-        Fail "$Label`: unmanaged .gemini/config/config.json was changed"
-    }
-    if ((Get-Content -Raw (Join-Path $HomeDir '.gemini\config\mcp_config.json')) -ne '{"mcpServers":{"local":{"command":"keep"}}}') {
-        Fail "$Label`: unmanaged .gemini/config/mcp_config.json was changed"
-    }
-    if ((Get-Content -Raw (Join-Path $HomeDir '.gemini\settings.json')) -ne '{"mcpServers":{"local":{"command":"keep"}}}') {
-        Fail "$Label`: unmanaged .gemini/settings.json was changed"
-    }
-    if ((Get-Content -Raw (Join-Path $HomeDir '.gemini\config\sidecars\local-job\sidecar.json')) -ne '{"local":true}') {
-        Fail "$Label`: unmanaged local sidecar was changed"
-    }
-    if ((Get-Content -Raw (Join-Path $HomeDir '.agents\skills\local-skill\SKILL.md')) -ne "# local skill`n") {
-        Fail "$Label`: unmanaged local skill was changed"
-    }
-    if ((Get-Content -Raw (Join-Path $HomeDir '.claude\settings.json')) -ne '{"local":true}') {
-        Fail "$Label`: unmanaged .claude/settings.json was changed"
-    }
     Ok "$Label`: files, git defaults, and preserved local files"
 }
 
@@ -142,7 +110,7 @@ try {
     }
     Ok "PowerShell profiles parse with zero errors"
 
-    $pkgs = @('powershell', 'git', 'starship', 'agents', 'agents-gemini', 'agents-gemini-sidecars', 'agents-claude')
+    $pkgs = @('powershell', 'git', 'starship')
 
     # --- Mode 1: Plain copy (robocopy) ---
     $homeCopy = Join-Path $work 'home-robocopy'
