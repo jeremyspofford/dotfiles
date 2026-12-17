@@ -1,0 +1,31 @@
+# Plain APT manifest inventoried from mini-pc (Pop!_OS 24.04 LTS, 2026-12-17).
+# Usable standalone on Debian/Ubuntu/Pop!_OS:
+#   grep -vE '^\s*(#|$)' manifests/apt.txt | xargs -r sudo apt-get install -y
+# Dotfiles apply never installs packages automatically (L0-6, L0-9).
+
+build-essential
+curl
+fd-find
+gh
+git
+git-delta
+jq
+neovim
+python3-pip
+ripgrep
+stow
+tmux
+wget
+zsh
+zsh-autosuggestions
+
+# Optional third-party-repo packages also installed on mini-pc (require vendor APT repos):
+# 1password
+# brave-browser
+# cloudflared
+# code
+# docker-ce
+# docker-ce-cli
+# docker-compose-plugin
+# google-chrome-stable
+# tailscale

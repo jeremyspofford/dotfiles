@@ -156,11 +156,19 @@ fi
 # With a version manager present, it is activated but nothing is installed.
 # Place the fake mise in $HOME/.local/bin so it precedes Homebrew on dev Macs.
 mkdir -p "$home_rsync/.local/bin"
+# shellcheck disable=SC2016 # expands inside the child login shell
+[[ $(clean "$home_rsync" bash -lc 'printf %s "$PATH"') == *"$home_rsync/.local/bin"* ]] ||
+	fail "non-interactive bash login shell missing ~/.local/bin on PATH"
+ok "non-interactive bash login shell includes ~/.local/bin"
+
 # shellcheck disable=SC2016 # expands inside the fake mise
 printf '#!/bin/sh\n[ "$1" = activate ] && echo "export FAKE_MISE=$2" || echo "called: $*" >>"$HOME/mise-misuse"\n' >"$home_rsync/.local/bin/mise"
 chmod +x "$home_rsync/.local/bin/mise"
 # shellcheck disable=SC2016 # expands inside the child shell
 [[ $(cd "$home_rsync" && clean "$home_rsync" bash -ic 'echo "$FAKE_MISE"' 2>/dev/null </dev/null) == bash ]] ||
-	fail "installed mise was not activated"
+	fail "installed mise was not activated in bash"
+# shellcheck disable=SC2016 # expands inside the child shell
+[[ $(cd "$home_rsync" && clean "$home_rsync" zsh -ic 'echo "$FAKE_MISE"' 2>/dev/null </dev/null) == zsh ]] ||
+	fail "installed mise was not activated in zsh"
 [[ ! -e $home_rsync/mise-misuse ]] || fail "mise was used beyond activation"
-ok "an installed mise is only activated"
+ok "an installed mise is only activated in bash and zsh"
