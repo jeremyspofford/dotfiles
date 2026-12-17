@@ -78,6 +78,12 @@ foreach ($pkg in $Pkgs) { robocopy "$HOME\workspace\dotfiles\packages\$pkg" "$HO
 See [docs/proposals/ai-agent-config-sync.md](docs/proposals/ai-agent-config-sync.md) for
 full update, drift, and Windows `chezmoi` steps.
 
+## Uninstall / remove a package
+
+- **GNU Stow:** `stow -D -v -d ~/workspace/dotfiles/packages -t "$HOME" <pkg>` (removes only that package's symlinks; sibling packages and local files stay untouched).
+- **Plain copy (`rsync` / `robocopy`):** remove the copied target files from `$HOME` manually (copy mode is additive until Fleet tracks hashes).
+- **chezmoi:** `chezmoi destroy <target-path>` (or `chezmoi forget <target-path>` to stop managing while keeping the file).
+
 ## App manifests (optional, standalone)
 
 Plain native manifests live under [manifests/](manifests/README.md) (`Brewfile`, `mise.toml`),

@@ -120,6 +120,13 @@ if [[ $has_stow == 1 ]]; then
 	clean "$home_stow" stow --no-folding --restow -d "$repo/packages" -t "$home_stow" "${pkgs[@]}"
 	ok "stow: applies with --no-folding and restows cleanly"
 	verify_home "$home_stow" "stow"
+	clean "$home_stow" stow -D -d "$repo/packages" -t "$home_stow" starship
+	[[ ! -e $home_stow/.config/starship.toml ]] || fail "stow -D: starship.toml was not removed"
+	[[ -L $home_stow/.zshrc && -L $home_stow/.config/git/config ]] ||
+		fail "stow -D: sibling packages were affected"
+	[[ $(cat "$home_stow/.config/unmanaged.txt") == "keep-unmanaged" ]] ||
+		fail "stow -D: unmanaged file in ~/.config was affected"
+	ok "stow: uninstalls a single package cleanly without affecting siblings"
 else
 	ok "stow: skipped (not installed; set REQUIRE_STOW=1 to enforce)"
 fi

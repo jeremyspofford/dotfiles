@@ -35,7 +35,7 @@
 2. Interactive Bash and Zsh start with no error output on POSIX; PowerShell profiles parse and
    source cleanly on Windows.
 3. Existing `~/.gitconfig`, `~/.ssh`, and unmanaged files in shared directories (such as
-   `~/.config/` and `~/.gemini/`) are never overwritten or folded into the repository.
+   `~/.config/`) are never overwritten or folded into the repository.
 4. All of the above hold with no version manager on `PATH`.
 
 ## Builder choices: design
