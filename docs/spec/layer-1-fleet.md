@@ -31,3 +31,13 @@ Fleet code does not belong in this repository.
   Fleet's `README.md`) that sets up Fleet, connects whichever optional repos the user chooses,
   detects their dotfiles manager, and delegates repo-specific customization to each connected
   repo's own `.agents/skills/<repo>-setup/SKILL.md`.
+- **L1-15** (ruled 2026-12-24 by Jeremy) Fleet is implemented in Go.
+- **L1-16** (ruled 2026-12-24 by Jeremy) Update behaviour is a user setting, per machine or per
+  profile. Each setting is `auto` (auto-apply: a change is pulled and applied) or `manual` (the
+  change is pulled and the owner applies it). Jeremy's machines lean `auto`. Both modes take the
+  pre-apply snapshot in `L1-17`.
+- **L1-17** (ruled 2026-12-24 by Jeremy) Pre-apply backups are on. A snapshot is taken before
+  every apply, and rollback exists.
+- **L1-18** (ruled 2026-12-24 by Jeremy) Sync transport is any git remote. GitHub is the default
+  example in the docs. Self-hosted git and plain SSH remotes are supported equally. Fleet and the
+  dotfiles system stay provider-agnostic and never depend on GitHub.

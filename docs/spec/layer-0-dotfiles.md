@@ -26,6 +26,10 @@
 - **L0-10** (added 2026-12-17) Each repository in the suite ships its own interactive AI
   onboarding skill at `.agents/skills/<repo>-setup/SKILL.md` (linked from `README.md`) so any
   AI coding agent can walk a user through customizing and applying that repo standalone.
+- **L0-11** (ruled 2026-12-24 by Jeremy) Secrets backend is a combination, chosen per secret.
+  Each secret is either a 1Password reference (read with `op` when the vault is unlocked) or a
+  `~/.secrets` file (mode `0600`, owned by the user, sourced by the shell, never committed).
+  Secret values never enter any repo.
 
 ## Builder choice: what "applies cleanly" means
 
@@ -52,4 +56,4 @@ These follow from the rulings and can be changed without one.
 - POSIX shell files live in `packages/shell/`; Windows PowerShell files live in
   `packages/powershell/`. Each platform applies only its own package.
 - No secrets are stored. `~/.secrets` is read if the owner has one, and is not managed.
-  This is not a choice of secrets backend, which is an open question.
+  The secrets backend is ruled in `L0-11`.
