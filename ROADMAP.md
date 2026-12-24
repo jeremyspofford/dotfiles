@@ -1,8 +1,10 @@
 # Roadmap
 
-Written 2026-12-24 from the spec in `docs/spec/` and the proposal in `docs/proposals/`.
-This is a plan. Nothing here has been run on a machine yet. Rulings in the spec are settled.
-Open questions are not implemented; they wait for an owner decision.
+Written 2026-12-24 from the spec in `docs/spec/` and the proposal in `docs/proposals/`, and
+revised the same day after the owner's rulings on secrets, update behaviour and pre-apply
+backups (see "Ruled designs"). This is a plan. Nothing here has been run on a machine yet.
+Rulings in the spec are settled. The one open question left in this plan is sync transport
+(Q3); it is not implemented.
 
 ## Where things stand
 
@@ -19,7 +21,63 @@ Open questions are not implemented; they wait for an owner decision.
 Rulings that bind this plan: `L0-1` (plain packages, zero manager lock-in), `L0-2` (Fleet
 consumes dotfiles one way), `L0-6` (no version manager required), `L0-7` (no invented
 configs), `R-3` (1.0.0 only when the owner declares it), `O-5` and `O-6` (update `STATE.md`
-at each milestone; keep "merged" and "verified live" apart).
+at each milestone; keep "merged" and "verified live" apart). The owner's Dec 24 rulings
+(secrets, update behaviour, pre-apply backups) are designed below.
+
+---
+
+## Ruled designs (owner rulings, 2026-12-24)
+
+These three were open questions (Q1, Q5, Q6) and are now ruled. The designs below are the
+plan for them. Layer 0 stays manager-free: this repo holds the packages and the rules that
+apply to them, and the settings and snapshot mechanics belong to the apply tool (Fleet,
+Layer 1, or a hand run of Stow until Fleet does it). Nothing here is built yet.
+
+### Secrets (ruling: combination, per secret)
+
+Each secret the owner uses gets one of two homes, chosen per secret:
+
+- **1Password reference.** The shell or a tool asks `op` for the value when the vault is
+  unlocked. The value stays in 1Password.
+- **`~/.secrets` file.** Mode `0600`, owned by the user, sourced by the shell (today
+  `packages/shell/.commonrc` already does this when the file exists), never committed.
+
+Rules that follow:
+
+- The repo holds no secret values, and no `~/.secrets` file. Tracked files are checked for
+  secret-shaped text (task M9).
+- A locked 1Password vault must not break shell start. A reference that does not resolve
+  leaves that one variable unset. V5 covers this.
+- Whether `op://` reference lines are committed is not part of the ruling. Default: keep
+  them in the machine-only `~/.secrets` file, not in the repo.
+- Checks never print a secret. Use `stat -c %a ~/.secrets` (expect `600`) and existence
+  checks only, never `cat`.
+
+### Update behaviour (ruling: user setting, auto or manual, from v1)
+
+- Each machine, or each profile, has an update mode: `auto` (a change on `main` is pulled
+  and applied) or `manual` (the change is pulled and reported, and the owner runs the apply).
+  Jeremy's machines lean `auto`.
+- The setting lives in Fleet's profile (`~/.fleet/profile.toml`, changed with `dotfleet`),
+  not in `packages/`. Proposed, not ruled: a per-machine value overrides the profile value.
+- `auto` always takes a pre-apply snapshot first (see the next section). A failed snapshot
+  stops the apply.
+- Phase 1 of this plan stays hand-run and `manual`, because its steps need owner approval.
+  `auto` is for after phase 1 verifies (task M10).
+
+### Pre-apply backups (ruling: on, standing rule)
+
+- Standing rule: no apply runs without a snapshot taken first. This holds for hand runs of
+  Stow, for `auto` mode, and for `manual` mode alike.
+- Snapshot: an archive of the paths the apply will touch, with symlinks stored as links
+  (never dereferenced), a `sha256sum` list, and the `readlink` output. It is written outside
+  the repo, under `~/backups/`. It excludes the secret and credential paths listed in the
+  Backup plan.
+- Rollback: every snapshot must have a rollback path that has been run once. The steps in
+  the Rollback plan (R1 to R6) are the phase 1 instance of this.
+- Phase 1's tarball, in the Backup plan below, is the first snapshot under this rule. It is
+  made by hand because the apply tool does not take snapshots yet.
+- Retention is not ruled. Default: keep every snapshot until the owner says otherwise.
 
 ---
 
@@ -158,8 +216,9 @@ Work in order. Each step ends with a check. Stop and report if a check fails.
   `~/.ssh`, `~/.secrets`, `~/.aws`, `~/.azure`, `~/.kube`, `~/.docker`, `~/.config/gh`.
 - Retention: keep until 14 days after phase 1 verifies and the owner approves. Do not delete
   the backup in the same session that made it.
-- There is no pre-apply backup feature in the tool. Open question Q6 is unanswered, so this
-  manual backup is the only safety net.
+- This archive is the pre-apply snapshot required by the standing rule in "Ruled designs"
+  (pre-apply backups). It is manual only because the tool does not take snapshots yet. Until
+  it does, every hand apply on any machine needs the same snapshot first.
 
 ### Rollback plan
 
@@ -197,9 +256,10 @@ Repeat these as changes land. None of them need a machine change.
 - [ ] M2. Run the apply tests in CI for each supported mode (`rsync`, `stow --no-folding`,
   `chezmoi import` on POSIX; `robocopy` and `chezmoi import` on Windows). This matches
   `L0-1` and the builder choice about clean applies.
-- [ ] M3. Drift check on each applied machine, after each release: `stow --no-folding -n -v`
-  for the packages that machine uses. Record the result in `STATE.md` (merged and verified
-  columns kept apart, `O-6`).
+- [ ] M3. Drift check on each applied machine, after each release and after each apply: `stow
+  --no-folding -n -v` for the packages that machine uses. On an `auto` machine the check runs
+  after the automatic apply, not only after a manual one. Record the result in `STATE.md`
+  (merged and verified columns kept apart, `O-6`).
 - [ ] M4. Update `STATE.md` at every milestone (`O-5`).
 - [ ] M5. Keep public text free of personal and employer names, as the proposal requires.
   Work names, hostnames beyond those already public, and credentials stay out of tracked files.
@@ -212,6 +272,16 @@ Repeat these as changes land. None of them need a machine change.
   owner declares it.
 - [ ] M8. Each change to a package goes through one PR with CI green and a fresh-context review
   (`O-2`).
+- [ ] M9. Secrets guard. Add a check to `tests/` that fails when a tracked file holds
+  secret-shaped text (token prefixes, private key headers, `op://` lines, `KEY=value`
+  pairs for known key names). Keep the check on values, never print a match in full. Owner
+  to confirm the pattern list before it is added.
+- [ ] M10. Update modes. Confirm the packages apply cleanly under both `auto` and `manual`
+  (the CI apply tests in M2 cover the apply itself). `auto` is turned on per machine only
+  after phase 1 verifies, and only after the pre-apply snapshot works on that machine.
+- [ ] M11. Pre-apply snapshot. Every apply path (hand Stow, Fleet `manual`, Fleet `auto`)
+  takes the snapshot from "Ruled designs" first. Test the rollback once per apply path, and
+  record it in `STATE.md` as a milestone, the same way as a release.
 
 ---
 
@@ -232,12 +302,20 @@ Repeat these as changes land. None of them need a machine change.
 These come from `docs/spec/open-questions.md`. Status for each: awaiting owner ruling. Do
 not implement any of them until the owner rules.
 
+Ruled on 2026-12-24 and moved into "Ruled designs": Q1 (secrets backend, combination),
+Q5 (update behaviour, user setting with auto or manual, from v1) and Q6 (pre-apply backups,
+on). `docs/spec/open-questions.md` still lists them as open and has not been updated yet.
+
 | # | Question | Options | Current practice | What this roadmap needs |
 |---|---|---|---|---|
-| Q1 | Secrets backend | none, age, 1Password, Bitwarden/Vaultwarden, sops | No secrets stored. `~/.secrets` is read if present and never managed | Nothing for phase 1. Any later secrets work waits for this |
-| Q3 | Sync transport | GitHub, GitLab, self-hosted, plain SSH, local-only | GitHub over SSH on every machine | Nothing for phase 1 |
-| Q5 | Update behaviour | manual, check-and-notify, auto-apply | Manual `git pull --ff-only` and re-apply | Phase 2 M3 assumes manual. A change here changes M3 |
-| Q6 | Pre-apply backups | on, off | Off (no tool feature). Phase 1 backs up by hand | Phase 1 step 2 is a manual stand-in. If the owner rules "on", it becomes a tool feature later |
+| Q3 | Sync transport | GitHub, GitLab, self-hosted, plain SSH, local-only | GitHub over SSH on every machine. Owner does not know yet which transport to use | Nothing for phase 1. Stays open until the owner rules |
+
+Proposal for Q3, from Muse. This is a proposal, not a ruling:
+
+- Transport is any git remote. Nothing in the design depends on one provider.
+- GitHub is the default example in the docs.
+- A self-hosted remote and plain SSH are supported equally.
+- The sync design is provider-agnostic: it works with any remote that git can reach.
 
 Also still open, not requested in this list, and not blocking phase 1: Q2 (system package
 manager, pluggable per machine), Q7 (the TUI question, wording not recorded), and Q8 to Q20
