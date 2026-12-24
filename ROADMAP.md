@@ -2,9 +2,10 @@
 
 Written 2026-12-24 from the spec in `docs/spec/` and the proposal in `docs/proposals/`, and
 revised the same day after the owner's rulings on secrets, update behaviour and pre-apply
-backups (see "Ruled designs"). This is a plan. Nothing here has been run on a machine yet.
-Rulings in the spec are settled. The one open question left in this plan is sync transport
-(Q3); it is not implemented.
+backups, and sync transport (see "Ruled designs"). This is a plan. Nothing here has been run on
+a machine yet. Rulings in the spec are settled. Sync transport (Q3) is ruled. The questions
+still open are listed under "Pending owner decisions"; none of them blocks phase 1. None is
+implemented.
 
 ## Where things stand
 
@@ -22,13 +23,13 @@ Rulings that bind this plan: `L0-1` (plain packages, zero manager lock-in), `L0-
 consumes dotfiles one way), `L0-6` (no version manager required), `L0-7` (no invented
 configs), `R-3` (1.0.0 only when the owner declares it), `O-5` and `O-6` (update `STATE.md`
 at each milestone; keep "merged" and "verified live" apart). The owner's Dec 24 rulings
-(secrets, update behaviour, pre-apply backups) are designed below.
+(secrets, update behaviour, pre-apply backups, sync transport) are designed below.
 
 ---
 
 ## Ruled designs (owner rulings, 2026-12-24)
 
-These three were open questions (Q1, Q5, Q6) and are now ruled. The designs below are the
+These four were open questions (Q1, Q3, Q5, Q6) and are now ruled. The designs below are the
 plan for them. Layer 0 stays manager-free: this repo holds the packages and the rules that
 apply to them, and the settings and snapshot mechanics belong to the apply tool (Fleet,
 Layer 1, or a hand run of Stow until Fleet does it). Nothing here is built yet.
@@ -78,6 +79,15 @@ Rules that follow:
 - Phase 1's tarball, in the Backup plan below, is the first snapshot under this rule. It is
   made by hand because the apply tool does not take snapshots yet.
 - Retention is not ruled. Default: keep every snapshot until the owner says otherwise.
+
+### Sync transport (ruling: any git remote, GitHub the default example)
+
+- Sync transport is ruled for the Fleet/dotfiles system. Transport is any git remote.
+- GitHub is the default example in the docs and the default remote in this plan.
+- Self-hosted git and plain SSH remotes are equally supported.
+- The system stays provider-agnostic. It never depends on GitHub specifically.
+- Current practice (not a ruling): GitHub over SSH on every machine. That is one valid
+  remote, not the required one.
 
 ---
 
@@ -136,7 +146,9 @@ Work in order. Each step ends with a check. Stop and report if a check fails.
 
 - [ ] 3.1 Owner approves moving the stale clone aside. Then:
   `mv ~/workspace/dotfiles ~/workspace/dotfiles-stale-v0.0.1`. Nothing is deleted.
-- [ ] 3.2 Clone fresh: `git clone git@github.com:jeremyspofford/dotfiles.git ~/workspace/dotfiles`.
+- [ ] 3.2 Clone fresh from the default remote:
+  `git clone git@github.com:jeremyspofford/dotfiles.git ~/workspace/dotfiles`.
+  Any git remote works (see "Ruled designs"); this is the default example.
 - [ ] 3.3 Record `git -C ~/workspace/dotfiles rev-parse HEAD`. Check that `packages/shell`,
   `packages/git` and `packages/starship` exist, and that no `home/` directory exists.
 
@@ -303,19 +315,9 @@ These come from `docs/spec/open-questions.md`. Status for each: awaiting owner r
 not implement any of them until the owner rules.
 
 Ruled on 2026-12-24 and moved into "Ruled designs": Q1 (secrets backend, combination),
-Q5 (update behaviour, user setting with auto or manual, from v1) and Q6 (pre-apply backups,
-on). `docs/spec/open-questions.md` still lists them as open and has not been updated yet.
-
-| # | Question | Options | Current practice | What this roadmap needs |
-|---|---|---|---|---|
-| Q3 | Sync transport | GitHub, GitLab, self-hosted, plain SSH, local-only | GitHub over SSH on every machine. Owner does not know yet which transport to use | Nothing for phase 1. Stays open until the owner rules |
-
-Proposal for Q3, from Muse. This is a proposal, not a ruling:
-
-- Transport is any git remote. Nothing in the design depends on one provider.
-- GitHub is the default example in the docs.
-- A self-hosted remote and plain SSH are supported equally.
-- The sync design is provider-agnostic: it works with any remote that git can reach.
+Q3 (sync transport, any git remote with GitHub as the default example), Q5 (update
+behaviour, user setting with auto or manual, from v1) and Q6 (pre-apply backups, on).
+`docs/spec/open-questions.md` still lists them as open and has not been updated yet.
 
 Also still open, not requested in this list, and not blocking phase 1: Q2 (system package
 manager, pluggable per machine), Q7 (the TUI question, wording not recorded), and Q8 to Q20
